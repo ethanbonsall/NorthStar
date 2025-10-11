@@ -41,7 +41,7 @@ export function SignupForm({ onToggleMode, onSignupSuccess }: SignupFormProps) {
       } else {
         setError('Failed to create account. Please try again.');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);

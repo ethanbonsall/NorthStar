@@ -79,14 +79,16 @@ cd NorthStar
 npm install
 ```
 
-3. Set up Google Gemini API:
+3. Set up Google Gemini API (Free):
    - Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-   - Create a free API key
+   - Sign in with your Google account
+   - Click "Get API Key" and create a new key
    - Create a `.env.local` file in the root directory:
    ```bash
    echo "GEMINI_API_KEY=your_api_key_here" > .env.local
    ```
    - Replace `your_api_key_here` with your actual API key
+   - The app uses the free `gemini-2.5-flash` model via REST API
 
 4. Start the development server:
 ```bash

@@ -26,7 +26,7 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
       if (!success) {
         setError('Invalid email or password');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);
@@ -69,7 +69,7 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
 
       <div className="mt-6 text-center">
         <p className="text-gray-600">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <button
             onClick={onToggleMode}
             className="text-blue-600 hover:text-blue-700 font-medium"
