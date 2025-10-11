@@ -1,6 +1,6 @@
 # NorthStar - Financial Planning Web App
 
-A comprehensive financial planning web application built with Next.js, TypeScript, and Tailwind CSS. NorthStar helps users create personalized investment portfolios based on their financial situation, risk tolerance, and goals.
+A comprehensive financial planning web application built with Next.js, TypeScript, and Tailwind CSS. NorthStar helps users create personalized investment portfolios based on their financial situation, risk tolerance, and goals!
 
 ## Features
 
