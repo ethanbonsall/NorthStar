@@ -127,7 +127,8 @@ export function Questionnaire() {
       monthlyInvestment: Math.round(baseMonthlyInvestment),
       retirementTarget: Math.round(retirementTarget),
       riskLevel,
-      riskLevelLater: riskLevel === 'aggressive' ? 'moderate' : 'conservative',
+      riskLevelLater: (riskLevel === 'aggressive' ? 'moderate' : 'conservative') as 'moderate' | 'conservative',
+
     };
   };
 
