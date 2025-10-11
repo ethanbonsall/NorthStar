@@ -19,10 +19,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing session
-    const savedUser = localStorage.getItem('northstar-user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+    // Check for existing session only on client side
+    if (typeof window !== 'undefined') {
+      const savedUser = localStorage.getItem('northstar-user');
+      if (savedUser) {
+        setUser(JSON.parse(savedUser));
+      }
     }
     setIsLoading(false);
   }, []);
@@ -38,7 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
       };
       setUser(userData);
-      localStorage.setItem('northstar-user', JSON.stringify(userData));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('northstar-user', JSON.stringify(userData));
+      }
       return true;
     }
     return false;
@@ -55,7 +59,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
       };
       setUser(userData);
-      localStorage.setItem('northstar-user', JSON.stringify(userData));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('northstar-user', JSON.stringify(userData));
+      }
       return true;
     }
     return false;
@@ -63,14 +69,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('northstar-user');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('northstar-user');
+    }
   };
 
   const updateUser = (userData: Partial<User>) => {
     if (user) {
       const updatedUser = { ...user, ...userData };
       setUser(updatedUser);
-      localStorage.setItem('northstar-user', JSON.stringify(updatedUser));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('northstar-user', JSON.stringify(updatedUser));
+      }
     }
   };
 

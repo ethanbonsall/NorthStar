@@ -16,14 +16,8 @@ interface Message {
 
 export function ChatbotPage() {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      text: `Hello! I'm your AI financial advisor. I can help you with investment questions, portfolio optimization, retirement planning, and general financial advice. What would you like to know?`,
-      sender: 'bot',
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -33,6 +27,18 @@ export function ChatbotPage() {
   };
 
   useEffect(() => {
+    if (!isInitialized) {
+      setMessages([{
+        id: '1',
+        text: `Hello! I'm your AI financial advisor. I can help you with investment questions, portfolio optimization, retirement planning, and general financial advice. What would you like to know?`,
+        sender: 'bot',
+        timestamp: new Date(),
+      }]);
+      setIsInitialized(true);
+    }
+  }, [isInitialized]);
+
+  useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
@@ -40,7 +46,7 @@ export function ChatbotPage() {
     if (!inputText.trim() || isLoading) return;
 
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: `user-${messages.length + 1}`,
       text: inputText,
       sender: 'user',
       timestamp: new Date(),
@@ -70,7 +76,7 @@ export function ChatbotPage() {
       const data = await response.json();
 
       const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: `bot-${messages.length + 2}`,
         text: data.response || 'Sorry, I encountered an error. Please try again.',
         sender: 'bot',
         timestamp: new Date(),
@@ -80,7 +86,7 @@ export function ChatbotPage() {
     } catch (error) {
       console.error('Error sending message:', error);
       const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: `error-${messages.length + 2}`,
         text: 'Sorry, I encountered an error. Please try again.',
         sender: 'bot',
         timestamp: new Date(),
