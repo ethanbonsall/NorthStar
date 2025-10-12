@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateCategoryBudget } from '@/lib/store/budgetStore';
 
-interface RouteParams {
-  params: { categoryId: string };
-}
-
 export async function PUT(
   request: NextRequest,
-  context: RouteParams
+  context: { params: { categoryId: string } }
 ) {
   const { categoryId } = context.params;
 

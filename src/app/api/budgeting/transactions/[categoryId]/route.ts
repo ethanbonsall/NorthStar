@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTransactionsByCategory } from '@/lib/fixtures/mockTransactions';
 
-interface RouteParams {
-  params: { categoryId: string };
-}
-
-export async function GET(request: NextRequest, context: RouteParams) {
+export async function GET(
+  request: NextRequest,
+  context: { params: { categoryId: string } }
+) {
   const { categoryId } = context.params;
 
   try {
