@@ -1,4 +1,4 @@
-// Portfolio recommendation API with Gemini-powered personalized explanation
+// src/app/api/invest/recommend/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
@@ -11,7 +11,7 @@ interface UserProfile {
   age: number;
   monthlyIncome: number;
   incomeStability: string;
-  hasDebt: boolean;
+  hasDebt?: boolean; // ✅ made optional
   dependents?: number;
 }
 
@@ -20,20 +20,24 @@ interface UserSuggestion {
   suggestedInvestAmount: number;
 }
 
-function determineRiskBandFromProfile(profile: UserProfile, suggestion: UserSuggestion): string {
-  const { age, incomeStability, hasDebt, dependents } = profile;
+function determineRiskBandFromProfile(
+  profile: UserProfile,
+  suggestion: UserSuggestion
+): string {
+  // ✅ Provide safe default for hasDebt
+  const { age, incomeStability, hasDebt = false, dependents } = profile;
   const investPct = suggestion.suggestedInvestPct;
-  
+
   // Conservative indicators
   if (age > 55 || hasDebt || (dependents && dependents > 2) || incomeStability === 'low') {
     return 'Conservative';
   }
-  
+
   // Aggressive indicators
   if (age < 35 && incomeStability === 'high' && !hasDebt && investPct >= 25) {
     return 'Aggressive';
   }
-  
+
   // Default to Moderate
   return 'Moderate';
 }
@@ -41,38 +45,38 @@ function determineRiskBandFromProfile(profile: UserProfile, suggestion: UserSugg
 export async function POST(request: NextRequest) {
   try {
     const sessionKey = request.headers.get('x-ns-session');
-    
+
     if (!sessionKey) {
       return NextResponse.json(
         { error: { code: 'INVALID_SESSION', message: 'Session key required' } },
         { status: 401 }
       );
     }
-    
-    // Get user profile from session
+
+    // Get user session
     const session = mockStore.getSession(sessionKey);
-    
+
     if (!session.profile || !session.suggestion) {
       return NextResponse.json(
         { error: { code: 'NO_PROFILE', message: 'Please complete onboarding first' } },
         { status: 400 }
       );
     }
-    
+
     const { profile, suggestion } = session;
-    
-    // Determine risk band from profile
+
+    // ✅ Determine risk band from profile
     const riskBand = determineRiskBandFromProfile(profile, suggestion);
-    
+
     // Get portfolio options
     const options = getPortfolioOptions(riskBand);
-    const recommended = options[0]; // First one is always recommended
+    const recommended = options[0]; // first = recommended
     const alternatives = options.slice(1);
-    
+
     // Generate personalized explanation with Gemini
     try {
       const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-      
+
       const prompt = `You are a friendly financial advisor helping someone understand why a portfolio is right for them.
 
 User Profile:
@@ -94,52 +98,54 @@ Write a warm, personalized 3-4 sentence explanation for why this ${riskBand} por
 - Speak directly to them ("you", "your")
 - Reference their specific situation (age, income stability, etc.)
 - Be encouraging and supportive
-- Avoid technical terms like "equity", "volatility", "asset class"
+- Avoid technical terms like "equity", "volatility", "asset class")
 
 Focus on: Why this mix of investments fits their life stage, goals, and comfort level.`;
 
       const result = await model.generateContent(prompt);
       const explanation = result.response.text();
-      
+
       return NextResponse.json({
         data: {
           riskBand,
           recommended,
           alternatives,
           explanation,
-          monthlyContribution: suggestion.suggestedInvestAmount
+          monthlyContribution: suggestion.suggestedInvestAmount,
         },
         meta: {
-          timestamp: new Date().toISOString()
-        }
+          timestamp: new Date().toISOString(),
+        },
       });
-      
     } catch (aiError) {
       console.error('Gemini generation failed:', aiError);
-      
+
       // Fallback explanation
       const fallbackExplanation = `Based on your profile, we recommend starting with a ${riskBand} approach. At ${profile.age} years old with ${profile.incomeStability} income stability, this balanced mix gives you growth potential while keeping your money safe. You're investing $${suggestion.suggestedInvestAmount} per month, which is a great start toward building wealth over time.`;
-      
+
       return NextResponse.json({
         data: {
           riskBand,
           recommended,
           alternatives,
           explanation: fallbackExplanation,
-          monthlyContribution: suggestion.suggestedInvestAmount
+          monthlyContribution: suggestion.suggestedInvestAmount,
         },
         meta: {
-          timestamp: new Date().toISOString()
-        }
+          timestamp: new Date().toISOString(),
+        },
       });
     }
-    
   } catch (error) {
     console.error('Portfolio recommendation error:', error);
     return NextResponse.json(
-      { error: { code: 'INTERNAL_ERROR', message: 'Failed to generate recommendation' } },
+      {
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Failed to generate recommendation',
+        },
+      },
       { status: 500 }
     );
   }
 }
-
