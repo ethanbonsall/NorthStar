@@ -19,7 +19,7 @@ export function Questionnaire() {
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<Partial<QuestionnaireData>>({});
   const [showDashboard, setShowDashboard] = useState(false);
-  const { updateUser } = useAuth();
+  const { updateProfile } = useAuth();
 
   const steps = [
     {
@@ -73,26 +73,6 @@ export function Questionnaire() {
     },
   ];
 
-  const handleNext = () => {
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      // Calculate investment recommendations
-      const recommendations = calculateRecommendations(data as QuestionnaireData);
-      updateUser({
-        ...data,
-        ...recommendations,
-      });
-      setShowDashboard(true);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
   const calculateRecommendations = (userData: QuestionnaireData) => {
     const { age, jobStability, incomeVariance, costOfLivingMultiplier } = userData;
     
@@ -128,8 +108,49 @@ export function Questionnaire() {
       retirementTarget: Math.round(retirementTarget),
       riskLevel,
       riskLevelLater: (riskLevel === 'aggressive' ? 'moderate' : 'conservative') as 'moderate' | 'conservative',
-
     };
+  };
+
+  const handleNext = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      // Calculate investment recommendations
+      const recommendations = calculateRecommendations(data as QuestionnaireData);
+      
+      // Create profile and suggestion data
+      const profile = {
+        age: data.age || 25,
+        zipcode: '10001', // Default zipcode
+        monthlyIncome: recommendations.monthlyInvestment * 2, // Assume 2x investment as income
+        incomeStability: data.jobStability === 'stable' ? 'high' : data.jobStability === 'moderate' ? 'med' : 'low',
+        dependents: 0,
+        hasDebt: false,
+        createdAt: new Date().toISOString(),
+      };
+      
+      const suggestion = {
+        suggestedInvestPct: 20,
+        suggestedBudgetPct: 80,
+        suggestedInvestAmount: recommendations.monthlyInvestment,
+        suggestedBudgetAmount: profile.monthlyIncome - recommendations.monthlyInvestment,
+        rationale: [`Based on your ${data.jobStability} job stability and ${data.incomeVariance} income variance, we recommend investing $${recommendations.monthlyInvestment} monthly.`],
+        computedAt: new Date().toISOString(),
+      };
+
+      // Ensure incomeStability matches Profile type ("low" | "med" | "high")
+      // The profile object construction above already maps jobStability to valid Profile.incomeStability values
+
+      
+      updateProfile(profile as any, suggestion);
+      setShowDashboard(true);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
   };
 
   const currentStepData = steps[currentStep];
