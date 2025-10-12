@@ -234,9 +234,6 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
             <p className="text-sm text-gray-600">Gemini AI analyzes your budget configuration</p>
           </div>
         </div>
-        <div className="px-3 py-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full">
-          <p className="text-xs font-semibold text-white">🤖 AI-Powered</p>
-        </div>
       </div>
 
       {!showResults ? (
