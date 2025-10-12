@@ -177,20 +177,23 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
       // Extract detailed error message
       let errorMessage = 'AI optimization failed. ';
       
-      if (error?.response?.data?.error) {
-        const apiError = error.response.data.error;
-        errorMessage += `\n\nError: ${apiError.message}`;
-        if (apiError.code) {
-          errorMessage += `\n\nError Code: ${apiError.code}`;
+      if (error && typeof error === 'object' && 'response' in error) {
+        const errorWithResponse = error as { response?: { data?: { error?: any } } };
+        if (errorWithResponse.response?.data?.error) {
+          const apiError = errorWithResponse.response.data.error;
+          errorMessage += `\n\nError: ${apiError.message}`;
+          if (apiError.code) {
+            errorMessage += `\n\nError Code: ${apiError.code}`;
+          }
+          if (apiError.details) {
+            errorMessage += `\n\nDetails: ${apiError.details}`;
+          }
+          if (apiError.suggestion) {
+            errorMessage += `\n\nSuggestion: ${apiError.suggestion}`;
+          }
         }
-        if (apiError.details) {
-          errorMessage += `\n\nDetails: ${apiError.details}`;
-        }
-        if (apiError.suggestion) {
-          errorMessage += `\n\nSuggestion: ${apiError.suggestion}`;
-        }
-      } else if (error?.message) {
-        errorMessage += `\n\n${error.message}`;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage += `\n\n${(error as Error).message}`;
       } else {
         errorMessage += '\n\nPlease check the browser console for more details.';
       }
