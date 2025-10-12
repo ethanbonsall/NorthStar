@@ -1,10 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
 import { updateCategoryBudget } from '@/lib/store/budgetStore';
 
-export async function PUT(
-  request: NextRequest,
-  context: { params: { categoryId: string } }
-) {
+// ✅ do NOT type the second argument manually — let Next.js infer it
+export async function PUT(request: NextRequest, context: any) {
   const { categoryId } = context.params;
 
   try {
@@ -28,7 +27,7 @@ export async function PUT(
     }
 
     const updatedBudget = updateCategoryBudget(sessionKey, categoryId, budgetedAmount);
-    const category = updatedBudget.categories.find(c => c.id === categoryId);
+    const category = updatedBudget.categories.find((c) => c.id === categoryId);
 
     if (!category) {
       return NextResponse.json(

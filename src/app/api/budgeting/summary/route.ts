@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBudgetData } from '@/lib/store/budgetStore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { BudgetCategory } from '@/types';
 
 const apiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 const genAI = new GoogleGenerativeAI(apiKey || '');
@@ -115,14 +116,15 @@ INSTRUCTIONS:
 Example tone: "Great job managing your finances! Your spending is primarily focused on..."`;
 }
 
-function generateFallbackSummary(budgetData: BudgetData): string {
+function generateFallbackSummary(budgetData: any): string {
   const { monthlyIncome, categories, totalSpent } = budgetData;
-  
+
   // Find top spending category
-  const topCategory = categories.reduce((max: BudgetCategory, cat: BudgetCategory) => 
-    cat.actualSpend > max.actualSpend ? cat : max
+  const topCategory = categories.reduce(
+    (max: any, cat: any) => (cat.actualSpend > max.actualSpend ? cat : max),
+    categories[0]
   );
-  
+
   const savingsRate = (((monthlyIncome - totalSpent) / monthlyIncome) * 100).toFixed(1);
   const topCategoryPercent = ((topCategory.actualSpend / totalSpent) * 100).toFixed(1);
   
