@@ -195,3 +195,38 @@ input[type="range"]::-moz-range-thumb:active {
   font-variant-numeric: tabular-nums;
   font-family: 'Courier New', Courier, monospace;
 }
+
+/* Custom Number Input Spinner Styling */
+/* Style the spinners to match the dark theme with cyan accents */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  opacity: 1;
+  height: 100%;
+  width: 16px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #1a1a1a 0%, #0f0f0f 100%);
+  border-left: 1px solid #2a2a2a;
+  margin: 0;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+input[type="number"]:hover::-webkit-outer-spin-button,
+input[type="number"]:hover::-webkit-inner-spin-button {
+  background: linear-gradient(to bottom, #252525 0%, #1a1a1a 100%);
+  border-left: 1px solid #00d9ff40;
+  box-shadow: inset 0 0 8px rgba(0, 217, 255, 0.1);
+}
+
+input[type="number"]:focus::-webkit-outer-spin-button,
+input[type="number"]:focus::-webkit-inner-spin-button {
+  background: linear-gradient(to bottom, #2a2a2a 0%, #1f1f1f 100%);
+  border-left: 1px solid #00d9ff;
+  box-shadow: inset 0 0 10px rgba(0, 217, 255, 0.2), 0 0 5px rgba(0, 217, 255, 0.3);
+}
+
+/* Firefox number inputs - keep spinners visible */
+input[type="number"] {
+  -moz-appearance: auto;
+  appearance: auto;
+}

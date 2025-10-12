@@ -45,7 +45,7 @@ function PortfolioOptionCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
-      <Card className={`p-6 relative h-full ${isRecommended ? 'border-2 border-cyan-500 glow-cyan' : ''}`} glow={isRecommended}>
+      <Card className={`${isRecommended ? 'pt-10 px-6 pb-6' : 'p-6'} relative h-full ${isRecommended ? 'border-2 border-cyan-500 glow-cyan' : ''}`} glow={isRecommended}>
         {isRecommended && (
           <motion.div 
             className="absolute -top-3 left-1/2 transform -translate-x-1/2"

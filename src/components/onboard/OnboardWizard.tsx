@@ -112,6 +112,28 @@ export function OnboardWizard() {
     };
 
     await updateProfile(profile, finalSuggestion);
+    
+    // Pre-fetch and cache investment recommendation for a smooth experience
+    try {
+      const sessionKey = localStorage.getItem('ns:sessionKey');
+      const response = await fetch('/api/invest/recommend', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-ns-session': sessionKey || '',
+        },
+      });
+      
+      if (response.ok) {
+        const { data } = await response.json();
+        // Cache the recommendation so it's ready when user navigates to /investing
+        localStorage.setItem('ns:investRecommendation', JSON.stringify(data));
+      }
+    } catch (error) {
+      // Non-critical error - user can still navigate to investing page
+      console.error('Failed to pre-fetch investment recommendation:', error);
+    }
+    
     router.push('/dashboard');
   };
 

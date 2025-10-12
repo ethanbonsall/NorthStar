@@ -79,6 +79,15 @@ export default function BudgetingPage() {
                 remainingBudget={budgetData.remainingBudget}
               />
 
+              {/* AI Budget Optimizer - Moved to top for better visibility */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <AIBudgetOptimizer />
+              </motion.div>
+
               {/* AI Budget Summary */}
               <AIBudgetSummary />
 
@@ -121,15 +130,6 @@ export default function BudgetingPage() {
                   />
                 </motion.div>
               </div>
-
-              {/* AI Budget Optimizer */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-              >
-                <AIBudgetOptimizer />
-              </motion.div>
             </div>
           )}
         </div>

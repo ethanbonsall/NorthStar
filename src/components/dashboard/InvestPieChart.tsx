@@ -117,6 +117,7 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
               Build your portfolio to start with <span className="text-blue-400 mono-numbers font-semibold">${suggestedAmount.toFixed(0)}/month</span>
             </p>
             <motion.button 
+              onClick={() => window.location.href = '/investing'}
               className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-semibold rounded-lg hover:from-cyan-400 hover:to-blue-500 transition-all glow-cyan"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}

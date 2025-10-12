@@ -41,6 +41,7 @@ function InvestingPageContent() {
   const [recommendation, setRecommendation] = React.useState<any>(null);
   const [loadingRecommendation, setLoadingRecommendation] = React.useState(false);
   const [recommendationError, setRecommendationError] = React.useState(false);
+  const [hasAttemptedLoad, setHasAttemptedLoad] = React.useState(false);
   
   // Mutations
   const createPortfolio = useCreatePortfolio();
@@ -51,7 +52,7 @@ function InvestingPageContent() {
     
     const loadRecommendation = async () => {
       // Only load once - check if we already have data, are loading, or had an error
-      if (portfolioSummary || loadingRecommendation || recommendation || recommendationError) return;
+      if (portfolioSummary || loadingRecommendation || recommendation || recommendationError || hasAttemptedLoad) return;
       
       // Try to load from localStorage first
       const cachedRecommendation = localStorage.getItem('ns:investRecommendation');
@@ -67,6 +68,7 @@ function InvestingPageContent() {
               riskBand: data.riskBand,
               computedAt: new Date().toISOString()
             });
+            setHasAttemptedLoad(true);
             goToStep('options');
           }
           return;
@@ -107,6 +109,7 @@ function InvestingPageContent() {
               computedAt: new Date().toISOString()
             });
             
+            setHasAttemptedLoad(true);
             goToStep('options');
           }
         } else {
@@ -114,12 +117,14 @@ function InvestingPageContent() {
           console.error('Failed to load recommendation:', response.status);
           if (isMounted) {
             setRecommendationError(true);
+            setHasAttemptedLoad(true);
           }
         }
       } catch (error) {
         console.error('Failed to load recommendation:', error);
         if (isMounted) {
           setRecommendationError(true);
+          setHasAttemptedLoad(true);
         }
       } finally {
         if (isMounted) {
@@ -180,7 +185,8 @@ function InvestingPageContent() {
   }
 
   // Redirect to onboarding if no profile or error loading recommendation
-  if ((recommendationError || (!recommendation && !portfolioSummary && !loadingRecommendation))) {
+  // Only show error if we've attempted to load and failed, or finished loading with no data
+  if (hasAttemptedLoad && (recommendationError || (!recommendation && !portfolioSummary))) {
     return (
       <div className="min-h-screen bg-black grid-background flex items-center justify-center px-4">
         <div className="text-center max-w-lg">
