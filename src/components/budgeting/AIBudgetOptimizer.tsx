@@ -135,7 +135,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
 
       return () => clearInterval(typingInterval);
     }
-  }, [optimizationResult?.explanation]);
+  }, [optimizationResult?.explanation, isTyping]);
 
   const handleOptimize = async () => {
     try {

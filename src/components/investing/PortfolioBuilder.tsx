@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { PortfolioOption, PortfolioAllocation } from '@/types/investing';
-import { ArrowLeft, AlertCircle, RefreshCw, Info, CheckCircle } from 'lucide-react';
+import { ArrowLeft, AlertCircle, RefreshCw, CheckCircle } from 'lucide-react';
 import { validateAllocation, calculateExpectedReturn, calculateVolatility, formatCurrency } from '@/lib/investing';
 
 interface PortfolioBuilderProps {

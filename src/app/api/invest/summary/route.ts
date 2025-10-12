@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
         ...session.portfolio,
         riskBand, // ✅ now strongly typed
         isActive: true,
-      },
+      } as InvestingPortfolio,
       holdings,
       totalValue: Math.round(totalValue),
       totalCostBasis: Math.round(totalCostBasis),

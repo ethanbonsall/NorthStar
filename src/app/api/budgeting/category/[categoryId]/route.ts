@@ -2,10 +2,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateCategoryBudget } from '@/lib/store/budgetStore';
 
-// ✅ do NOT type the second argument manually — let Next.js infer it
-export async function PUT(request: NextRequest, context: any) {
-  const { categoryId } = context.params;
-
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ categoryId: string }> }
+) {
   try {
     const sessionKey = request.headers.get('x-ns-session');
 
@@ -25,10 +25,11 @@ export async function PUT(request: NextRequest, context: any) {
         { status: 400 }
       );
     }
-
+    
+    const { categoryId } = await params;
     const updatedBudget = updateCategoryBudget(sessionKey, categoryId, budgetedAmount);
-    const category = updatedBudget.categories.find((c) => c.id === categoryId);
-
+    const category = updatedBudget.categories.find(c => c.id === categoryId);
+    
     if (!category) {
       return NextResponse.json(
         { error: { code: 'NOT_FOUND', message: 'Category not found' } },

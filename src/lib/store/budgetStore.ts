@@ -1,7 +1,6 @@
-import { BudgetState, BudgetCategory, UpcomingEvent } from '@/types';
+import { BudgetState, UpcomingEvent } from '@/types';
 import { generateMockBudgetData } from '../fixtures/budgetCategories';
 import { generateMockUpcomingEvents } from '../fixtures/upcomingEvents';
-import { calculateIncomeForPeriod } from '../fixtures/mockTransactions';
 import {
   getBudgetConfiguration,
   updateMonthlyIncome as updateConfigIncome,

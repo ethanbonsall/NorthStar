@@ -31,7 +31,6 @@ export async function PUT(request: NextRequest) {
       // Calculate new investment amount based on existing percentage
       const investPct = session.suggestion.suggestedInvestPct;
       const newInvestAmount = Math.round((session.profile.monthlyIncome * investPct) / 100);
-      const newBudgetAmount = session.profile.monthlyIncome - newInvestAmount;
       
       // Update profile with new budget amount (which is what budgeting system uses)
       // Note: We keep the original monthlyIncome in profile, but update the budget allocation

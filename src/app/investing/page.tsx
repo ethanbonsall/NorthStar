@@ -28,11 +28,9 @@ function InvestingPageContent() {
     chatOpen,
     setRiskAnswers,
     selectOption,
-    updateAllocations,
     setMonthlyContribution,
     toggleChat,
     goToStep,
-    resetFlow,
   } = useInvestingContext();
 
   // Check if portfolio exists

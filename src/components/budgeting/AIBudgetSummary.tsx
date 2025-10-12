@@ -31,7 +31,7 @@ export function AIBudgetSummary() {
 
       return () => clearInterval(typingInterval);
     }
-  }, [data?.summary]);
+  }, [data?.summary, isTyping]);
 
   if (error) {
     return null; // Silently fail - summary is optional

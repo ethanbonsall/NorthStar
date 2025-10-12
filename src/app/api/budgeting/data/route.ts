@@ -12,7 +12,6 @@ export async function GET(request: NextRequest) {
       );
     }
     
-    const period = request.nextUrl.searchParams.get('period');
     const budgetData = getBudgetData(sessionKey);
     
     return NextResponse.json({
