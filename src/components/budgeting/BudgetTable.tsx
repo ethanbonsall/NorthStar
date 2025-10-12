@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Edit2, Check, X, TrendingUp, TrendingDown, Home, Car, Utensils, Zap, Heart, Shield, PiggyBank, Dumbbell, Tv, ShoppingBag, Repeat } from 'lucide-react';
+import { Edit2, Check, X, TrendingUp, TrendingDown, Home, Car, Utensils, Zap, Heart, Shield, PiggyBank, Dumbbell, Tv, ShoppingBag, Repeat, LucideIcon } from 'lucide-react';
 import { BudgetCategory } from '@/types';
 import { useUpdateCategoryBudget } from '@/hooks/useBudgeting';
 
@@ -10,7 +10,7 @@ interface BudgetTableProps {
   totalIncome: number;
 }
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   'home': Home,
   'car': Car,
   'utensils': Utensils,

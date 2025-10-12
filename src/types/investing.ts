@@ -144,7 +144,7 @@ export interface ChatMessage {
 export interface ChatAction {
   label: string;
   action: 'simulate' | 'navigate' | 'explain' | 'execute';
-  params: Record<string, any>;
+  params: Record<string, unknown>;
 }
 
 export interface ChatThread {

@@ -121,7 +121,9 @@ export function ResultsPanel({ suggestion, loading, isAdjusted }: ResultsPanelPr
 
         {/* Rationale */}
         <div className="pt-4 border-t border-gray-800">
-          <h4 className="text-sm font-semibold text-gray-200 mb-3">Why this split?</h4>
+          <h4 className="text-sm font-semibold mb-3 bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+            Why this split? • Gemini Powered
+          </h4>
           <ul className="space-y-2">
             {suggestion.rationale.map((reason, index) => (
               <motion.li 

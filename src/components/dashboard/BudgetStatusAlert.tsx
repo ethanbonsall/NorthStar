@@ -35,7 +35,7 @@ export function BudgetStatusAlert({ totalSpend, budgetAmount }: BudgetStatusAler
               Over Budget This Month
             </h3>
             <p className="text-gray-300 mb-3">
-              You've spent <span className="font-bold text-red-400 mono-numbers">${totalSpend.toFixed(0)}</span> out of your{' '}
+              You&apos;ve spent <span className="font-bold text-red-400 mono-numbers">${totalSpend.toFixed(0)}</span> out of your{' '}
               <span className="font-bold text-white mono-numbers">${budgetAmount.toFixed(0)}</span> budget.
             </p>
             <div className="bg-gray-900 rounded-full h-4 mb-3 overflow-hidden border border-red-500/30">
@@ -81,7 +81,7 @@ export function BudgetStatusAlert({ totalSpend, budgetAmount }: BudgetStatusAler
               Approaching Budget Limit
             </h3>
             <p className="text-gray-300 mb-3">
-              You've used <span className="font-bold text-amber-400 mono-numbers">{percentageUsed.toFixed(0)}%</span> of your monthly budget.
+              You&apos;ve used <span className="font-bold text-amber-400 mono-numbers">{percentageUsed.toFixed(0)}%</span> of your monthly budget.
             </p>
             <div className="bg-gray-900 rounded-full h-4 mb-3 overflow-hidden border border-amber-500/30">
               <motion.div 
@@ -126,7 +126,7 @@ export function BudgetStatusAlert({ totalSpend, budgetAmount }: BudgetStatusAler
             On Track This Month
           </h3>
           <p className="text-gray-300 mb-3">
-            You've spent <span className="font-bold text-white mono-numbers">${totalSpend.toFixed(0)}</span> of your{' '}
+            You&apos;ve spent <span className="font-bold text-white mono-numbers">${totalSpend.toFixed(0)}</span> of your{' '}
             <span className="font-bold text-green-400 mono-numbers">${budgetAmount.toFixed(0)}</span> budget.
           </p>
           <div className="bg-gray-900 rounded-full h-4 mb-3 overflow-hidden border border-green-500/30">

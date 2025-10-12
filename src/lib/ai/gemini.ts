@@ -242,8 +242,15 @@ export async function generateBudgetOptimization(
     
     const parsed = JSON.parse(jsonText);
     
+    interface OptimizedCategory {
+      id?: string;
+      name: string;
+      newBudget: number;
+      reason: string;
+    }
+    
     // Transform AI response to our format
-    const changes: BudgetChange[] = parsed.optimizedCategories.map((opt: any) => {
+    const changes: BudgetChange[] = parsed.optimizedCategories.map((opt: OptimizedCategory) => {
       const category = request.currentBudget.categories.find(c => c.id === opt.id || c.name === opt.name);
       const oldAmount = category?.budgetedAmount || 0;
       

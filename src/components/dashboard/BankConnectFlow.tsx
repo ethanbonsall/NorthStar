@@ -109,7 +109,7 @@ export function BankConnectFlow({ onComplete }: BankConnectFlowProps) {
                   className="bg-gradient-to-r from-gray-800/30 to-gray-900/30 border border-gray-700 rounded-lg p-5"
                   whileHover={{ scale: 1.02 }}
                 >
-                  <h4 className="font-semibold text-white mb-3">What we'll access:</h4>
+                  <h4 className="font-semibold text-white mb-3">What we&apos;ll access:</h4>
                   <ul className="text-sm text-gray-300 space-y-2">
                     <li className="flex items-center">
                       <span className="text-green-400 mr-2">✓</span>

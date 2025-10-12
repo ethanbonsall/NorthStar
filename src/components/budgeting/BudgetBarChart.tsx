@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Edit2, Check, X, Home, Car, Utensils, Tv, PiggyBank, TrendingUp, TrendingDown, Receipt } from 'lucide-react';
+import { Edit2, Check, X, Home, Car, Utensils, Tv, PiggyBank, TrendingUp, TrendingDown, Receipt, LucideIcon } from 'lucide-react';
 import { BudgetCategory } from '@/types';
 import { useUpdateCategoryBudget } from '@/hooks/useBudgeting';
 import { TransactionListModal } from './TransactionListModal';
@@ -12,7 +12,7 @@ interface BudgetBarChartProps {
   totalIncome: number;
 }
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   'home': Home,
   'car': Car,
   'utensils': Utensils,
