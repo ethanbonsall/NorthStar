@@ -253,13 +253,14 @@ export async function generateBudgetOptimization(
     const changes: BudgetChange[] = parsed.optimizedCategories.map((opt: OptimizedCategory) => {
       const category = request.currentBudget.categories.find(c => c.id === opt.id || c.name === opt.name);
       const oldAmount = category?.budgetedAmount || 0;
+      const newAmount = opt.newBudget;
       
       return {
         categoryId: opt.id || category?.id || '',
         categoryName: opt.name,
         oldAmount,
-        newAmount: opt.newBudget,
-        difference: opt.change,
+        newAmount,
+        difference: newAmount - oldAmount,
         reason: opt.reason,
       };
     });
