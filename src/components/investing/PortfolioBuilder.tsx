@@ -117,7 +117,7 @@ export function PortfolioBuilder({
                       <>
                         <p className="text-sm font-semibold text-yellow-300 mb-1">Custom Allocation Active</p>
                         <p className="text-sm text-yellow-200/80">
-                          You've modified the suggested allocations. Make sure your changes align with your risk tolerance and investment goals.
+                          You&apos;ve modified the suggested allocations. Make sure your changes align with your risk tolerance and investment goals.
                         </p>
                       </>
                     ) : (
@@ -125,7 +125,7 @@ export function PortfolioBuilder({
                         <p className="text-sm font-semibold text-cyan-300 mb-1">Expert-Optimized Portfolio</p>
                         <p className="text-sm text-cyan-200/80">
                           These allocations are carefully balanced for your risk profile. 
-                          <strong className="text-cyan-300"> Only adjust if you know what you're doing.</strong> Otherwise, continue with our recommendations.
+                          <strong className="text-cyan-300"> Only adjust if you know what you&apos;re doing.</strong> Otherwise, continue with our recommendations.
                         </p>
                       </>
                     )}

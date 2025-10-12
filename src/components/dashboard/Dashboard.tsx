@@ -231,7 +231,7 @@ export function Dashboard() {
         {budgetSnapshot && (
           <Card glow>
             <CardHeader>
-              <CardTitle className="text-cyan-400">This Month's Quick Stats</CardTitle>
+              <CardTitle className="text-cyan-400">This Month&apos;s Quick Stats</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
