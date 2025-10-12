@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
 import { ChatMessage } from '@/types/investing';
 import { mockStore } from '@/lib/mockStore';

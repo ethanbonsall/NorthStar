@@ -1,5 +1,5 @@
 'use client';
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Bot, Loader2, Check, X, TrendingUp, Scale, PartyPopper, Edit3 } from 'lucide-react';

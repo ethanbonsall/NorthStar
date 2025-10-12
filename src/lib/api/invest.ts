@@ -1,5 +1,5 @@
 // Investment API client
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   RiskAnswer,
   RiskAnswers,

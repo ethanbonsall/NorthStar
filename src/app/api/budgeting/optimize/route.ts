@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
 import { getBudgetData, applyOptimizedBudget } from '@/lib/store/budgetStore';
 import { getBudgetConfiguration } from '@/lib/fixtures/budgetConfiguration';

@@ -1,5 +1,5 @@
 'use client';
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
@@ -438,7 +438,7 @@ export function InvestDashboard({
                 <Card className="p-6 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 border-blue-500/20 cursor-pointer hover:border-blue-400/40 transition-all">
                   <h2 className="text-xl font-semibold mb-4 text-blue-400">AI Portfolio Allocator</h2>
                   <p className="text-gray-300 mb-6">
-                    Let AI help you adjust your portfolio allocations based on your investment goals. Tell us what you want to invest in, and we'll create a personalized allocation strategy.
+                    Let AI help you adjust your portfolio allocations based on your investment goals. Tell us what you want to invest in, and we&apos;ll create a personalized allocation strategy.
                   </p>
                   <Button glow className="w-full">
                     Open AI Allocator

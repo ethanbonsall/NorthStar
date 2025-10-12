@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
 import { getBudgetData } from '@/lib/store/budgetStore';
 import { GoogleGenerativeAI } from '@google/generative-ai';

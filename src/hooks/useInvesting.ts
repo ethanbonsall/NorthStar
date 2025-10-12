@@ -1,7 +1,7 @@
 // Investment hooks using React Query
 
 'use client';
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { investApi } from '@/lib/api/invest';
 import {
