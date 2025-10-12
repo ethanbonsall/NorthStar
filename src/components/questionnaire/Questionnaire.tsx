@@ -19,7 +19,7 @@ export function Questionnaire() {
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<Partial<QuestionnaireData>>({});
   const [showDashboard, setShowDashboard] = useState(false);
-  const { updateUser } = useAuth();
+  const { updateProfile } = useAuth();
 
   const steps = [
     {
@@ -79,10 +79,28 @@ export function Questionnaire() {
     } else {
       // Calculate investment recommendations
       const recommendations = calculateRecommendations(data as QuestionnaireData);
-      updateUser({
-        ...data,
-        ...recommendations,
-      });
+      
+      // Create profile and suggestion data
+      const profile = {
+        age: data.age || 25,
+        zipcode: '10001', // Default zipcode
+        monthlyIncome: recommendations.monthlyInvestment * 2, // Assume 2x investment as income
+        incomeStability: data.jobStability === 'stable' ? 'high' as const : data.jobStability === 'moderate' ? 'med' as const : 'low' as const,
+        dependents: 0,
+        hasDebt: false,
+        createdAt: new Date().toISOString(),
+      };
+      
+      const suggestion = {
+        suggestedInvestPct: 20,
+        suggestedBudgetPct: 80,
+        suggestedInvestAmount: recommendations.monthlyInvestment,
+        suggestedBudgetAmount: profile.monthlyIncome - recommendations.monthlyInvestment,
+        rationale: [`Based on your ${data.jobStability} job stability and ${data.incomeVariance} income variance, we recommend investing $${recommendations.monthlyInvestment} monthly.`],
+        computedAt: new Date().toISOString(),
+      };
+      
+      updateProfile(profile, suggestion);
       setShowDashboard(true);
     }
   };
