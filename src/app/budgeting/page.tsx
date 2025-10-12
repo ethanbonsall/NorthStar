@@ -76,7 +76,7 @@ export default function BudgetingPage() {
                 monthlyIncome={profile.monthlyIncome}
                 budgetAmount={suggestion.suggestedBudgetAmount}
                 totalSpent={budgetData.totalSpent}
-                remainingBudget={budgetData.remainingBudget}
+                remainingBudget={suggestion.suggestedBudgetAmount - budgetData.totalSpent}
               />
 
               {/* AI Budget Summary */}

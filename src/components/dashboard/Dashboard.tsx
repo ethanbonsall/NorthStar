@@ -38,6 +38,12 @@ export function Dashboard() {
         if (response.ok) {
           const { data } = await response.json();
           
+          // Calculate remaining budget from suggestion amount, not totalBudgeted
+          // This ensures: Budget Allocation = Total Spent + Remaining
+          const remainingFromBudgetAllocation = suggestion 
+            ? suggestion.suggestedBudgetAmount - data.totalSpent 
+            : data.remainingBudget;
+          
           // Transform budget data to snapshot format for dashboard
           const snapshot: BudgetSnapshot = {
             period: data.period,
@@ -56,7 +62,7 @@ export function Dashboard() {
             kpis: {
               fixedPct: 0,
               variablePct: 0,
-              savingsDelta: data.remainingBudget,
+              savingsDelta: remainingFromBudgetAllocation,
             },
           };
 
@@ -70,7 +76,7 @@ export function Dashboard() {
     };
 
     loadData();
-  }, [sessionKey]);
+  }, [sessionKey, suggestion]);
 
   if (!profile || !suggestion) {
     return null;
