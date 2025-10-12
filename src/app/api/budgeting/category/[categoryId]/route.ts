@@ -1,40 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateCategoryBudget } from '@/lib/store/budgetStore';
 
+interface RouteParams {
+  params: { categoryId: string };
+}
+
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { categoryId: string } }
+  context: RouteParams
 ) {
+  const { categoryId } = context.params;
+
   try {
     const sessionKey = request.headers.get('x-ns-session');
-    
+
     if (!sessionKey) {
       return NextResponse.json(
         { error: { code: 'INVALID_SESSION', message: 'Session key required' } },
         { status: 401 }
       );
     }
-    
+
     const body = await request.json();
     const { budgetedAmount } = body;
-    
+
     if (budgetedAmount == null || budgetedAmount < 0) {
       return NextResponse.json(
         { error: { code: 'VALIDATION_ERROR', message: 'Invalid budget amount' } },
         { status: 400 }
       );
     }
-    
-    const updatedBudget = updateCategoryBudget(sessionKey, params.categoryId, budgetedAmount);
-    const category = updatedBudget.categories.find(c => c.id === params.categoryId);
-    
+
+    const updatedBudget = updateCategoryBudget(sessionKey, categoryId, budgetedAmount);
+    const category = updatedBudget.categories.find(c => c.id === categoryId);
+
     if (!category) {
       return NextResponse.json(
         { error: { code: 'NOT_FOUND', message: 'Category not found' } },
         { status: 404 }
       );
     }
-    
+
     return NextResponse.json({
       data: {
         category: {
@@ -55,4 +61,3 @@ export async function PUT(
     );
   }
 }
-

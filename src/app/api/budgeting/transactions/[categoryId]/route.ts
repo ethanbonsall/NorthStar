@@ -1,30 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTransactionsByCategory } from '@/lib/fixtures/mockTransactions';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { categoryId: string } }
-) {
+interface RouteParams {
+  params: { categoryId: string };
+}
+
+export async function GET(request: NextRequest, context: RouteParams) {
+  const { categoryId } = context.params;
+
   try {
     const sessionKey = request.headers.get('x-ns-session');
-    
+
     if (!sessionKey) {
       return NextResponse.json(
         { error: { code: 'INVALID_SESSION', message: 'Session key required' } },
         { status: 401 }
       );
     }
-    
-    const period = request.nextUrl.searchParams.get('period') || new Date().toISOString().slice(0, 7);
-    const { categoryId } = params;
-    
+
+    const period =
+      request.nextUrl.searchParams.get('period') ||
+      new Date().toISOString().slice(0, 7);
+
     // Get transactions for this category
     const transactions = getTransactionsByCategory(period, categoryId);
-    
+
     // Calculate summary
     const totalAmount = transactions.reduce((sum, txn) => sum + txn.amount, 0);
     const transactionCount = transactions.length;
-    
+
     return NextResponse.json({
       data: {
         categoryId,
@@ -33,7 +37,8 @@ export async function GET(
         summary: {
           totalAmount,
           transactionCount,
-          averageAmount: transactionCount > 0 ? totalAmount / transactionCount : 0,
+          averageAmount:
+            transactionCount > 0 ? totalAmount / transactionCount : 0,
         },
       },
       meta: {
@@ -43,9 +48,13 @@ export async function GET(
   } catch (error) {
     console.error('Error fetching transactions:', error);
     return NextResponse.json(
-      { error: { code: 'INTERNAL_ERROR', message: 'Failed to fetch transactions' } },
+      {
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Failed to fetch transactions',
+        },
+      },
       { status: 500 }
     );
   }
 }
-
