@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/lib/mockStore';
-import { PortfolioSummary, Holding, PortfolioAlert } from '@/types/investing';
+import { PortfolioSummary, Holding, PortfolioAlert, Portfolio as InvestingPortfolio } from '@/types/investing';
 
 interface Allocation {
   symbol: string;
@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
       portfolio: {
         ...session.portfolio,
         isActive: true,
-      },
+      } as InvestingPortfolio,
       holdings,
       totalValue: Math.round(totalValue),
       totalCostBasis: Math.round(totalCostBasis),

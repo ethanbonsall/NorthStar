@@ -76,7 +76,7 @@ export function Tooltip({ children, content, className = '' }: TooltipProps) {
       window.removeEventListener('scroll', measureAndPosition, true);
       window.removeEventListener('resize', measureAndPosition);
     };
-  }, []);
+  }, [measureAndPosition]);
 
   return (
     <div 

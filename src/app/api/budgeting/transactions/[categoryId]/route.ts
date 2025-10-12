@@ -3,7 +3,7 @@ import { getTransactionsByCategory } from '@/lib/fixtures/mockTransactions';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { categoryId: string } }
+  { params }: { params: Promise<{ categoryId: string }> }
 ) {
   try {
     const sessionKey = request.headers.get('x-ns-session');
@@ -16,7 +16,7 @@ export async function GET(
     }
     
     const period = request.nextUrl.searchParams.get('period') || new Date().toISOString().slice(0, 7);
-    const { categoryId } = params;
+    const { categoryId } = await params;
     
     // Get transactions for this category
     const transactions = getTransactionsByCategory(period, categoryId);

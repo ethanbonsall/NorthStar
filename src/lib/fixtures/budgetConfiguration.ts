@@ -244,7 +244,7 @@ export function importBudgetConfiguration(
     budgetConfigurations.set(configKey, imported);
     
     return imported;
-  } catch (error) {
+  } catch {
     throw new Error('Invalid budget configuration JSON');
   }
 }

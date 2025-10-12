@@ -3,7 +3,7 @@ import { updateCategoryBudget } from '@/lib/store/budgetStore';
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { categoryId: string } }
+  { params }: { params: Promise<{ categoryId: string }> }
 ) {
   try {
     const sessionKey = request.headers.get('x-ns-session');
@@ -25,8 +25,9 @@ export async function PUT(
       );
     }
     
-    const updatedBudget = updateCategoryBudget(sessionKey, params.categoryId, budgetedAmount);
-    const category = updatedBudget.categories.find(c => c.id === params.categoryId);
+    const { categoryId } = await params;
+    const updatedBudget = updateCategoryBudget(sessionKey, categoryId, budgetedAmount);
+    const category = updatedBudget.categories.find(c => c.id === categoryId);
     
     if (!category) {
       return NextResponse.json(

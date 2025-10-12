@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { PortfolioOption, RiskBand } from '@/types/investing';
-import { TrendingUp, TrendingDown, Activity, Star, Info } from 'lucide-react';
-import { getRiskLevelColor, formatPercentage } from '@/lib/investing';
+import { Star, Info } from 'lucide-react';
+import { getRiskLevelColor } from '@/lib/investing';
 
 interface PortfolioOptionsProps {
   riskBand: RiskBand;
@@ -171,7 +171,6 @@ export function PortfolioOptions({
   explanation,
   monthlyContribution,
   onSelect,
-  onRetakeQuiz
 }: PortfolioOptionsProps) {
   const allOptions = [options.recommended, ...options.alternatives];
 

@@ -61,8 +61,17 @@ export async function POST(request: NextRequest) {
     
     const { profile, suggestion } = session;
     
+    // Normalize profile to match UserProfile type
+    const normalizedProfile: UserProfile = {
+      age: profile.age,
+      monthlyIncome: profile.monthlyIncome,
+      incomeStability: profile.incomeStability,
+      hasDebt: profile.hasDebt ?? false,
+      dependents: profile.dependents
+    };
+    
     // Determine risk band from profile
-    const riskBand = determineRiskBandFromProfile(profile, suggestion);
+    const riskBand = determineRiskBandFromProfile(normalizedProfile, suggestion);
     
     // Get portfolio options
     const options = getPortfolioOptions(riskBand);
@@ -71,16 +80,16 @@ export async function POST(request: NextRequest) {
     
     // Generate personalized explanation with Gemini
     try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
       
       const prompt = `You are a friendly financial advisor helping someone understand why a portfolio is right for them.
 
 User Profile:
-- Age: ${profile.age}
-- Monthly Income: $${profile.monthlyIncome}
-- Income Stability: ${profile.incomeStability}
-- Dependents: ${profile.dependents || 0}
-- Has Debt: ${profile.hasDebt ? 'Yes' : 'No'}
+- Age: ${normalizedProfile.age}
+- Monthly Income: $${normalizedProfile.monthlyIncome}
+- Income Stability: ${normalizedProfile.incomeStability}
+- Dependents: ${normalizedProfile.dependents || 0}
+- Has Debt: ${normalizedProfile.hasDebt ? 'Yes' : 'No'}
 - Suggested Investment Amount: $${suggestion.suggestedInvestAmount}/month (${suggestion.suggestedInvestPct}% of income)
 
 Recommended Portfolio: ${riskBand}
@@ -118,7 +127,7 @@ Focus on: Why this mix of investments fits their life stage, goals, and comfort 
       console.error('Gemini generation failed:', aiError);
       
       // Fallback explanation
-      const fallbackExplanation = `Based on your profile, we recommend starting with a ${riskBand} approach. At ${profile.age} years old with ${profile.incomeStability} income stability, this balanced mix gives you growth potential while keeping your money safe. You're investing $${suggestion.suggestedInvestAmount} per month, which is a great start toward building wealth over time.`;
+      const fallbackExplanation = `Based on your profile, we recommend starting with a ${riskBand} approach. At ${normalizedProfile.age} years old with ${normalizedProfile.incomeStability} income stability, this balanced mix gives you growth potential while keeping your money safe. You're investing $${suggestion.suggestedInvestAmount} per month, which is a great start toward building wealth over time.`;
       
       return NextResponse.json({
         data: {
@@ -142,4 +151,3 @@ Focus on: Why this mix of investments fits their life stage, goals, and comfort 
     );
   }
 }
-

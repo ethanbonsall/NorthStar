@@ -14,10 +14,9 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
 export function Dashboard() {
-  const { profile, suggestion, isBankConnected, connectBank, resetDemo, sessionKey } = useAuth();
+  const { profile, suggestion, isBankConnected, connectBank, sessionKey } = useAuth();
   const [budgetSnapshot, setBudgetSnapshot] = useState<BudgetSnapshot | null>(null);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Load real budget data from API
@@ -231,7 +230,7 @@ export function Dashboard() {
         {budgetSnapshot && (
           <Card glow>
             <CardHeader>
-              <CardTitle className="text-cyan-400">This Month's Quick Stats</CardTitle>
+              <CardTitle className="text-cyan-400">This Month&apos;s Quick Stats</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
