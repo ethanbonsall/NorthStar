@@ -62,45 +62,21 @@ export function BudgetBarChart({ categories, totalIncome }: BudgetBarChartProps)
   };
 
   const getProgressColor = (percentUsed: number, isOverBudget: boolean) => {
-    if (isOverBudget || percentUsed >= 100) {
-      return 'bg-red-500';
-    } else if (percentUsed >= 90) {
-      return 'bg-red-500';
-    } else if (percentUsed >= 75) {
-      return 'bg-orange-500';
-    } else if (percentUsed >= 50) {
-      return 'bg-yellow-500';
-    } else {
-      return 'bg-green-500';
-    }
+    // Monotone blue/cyan theme
+    return 'bg-cyan-500';
   };
 
   const getBackgroundColor = (percentUsed: number, isOverBudget: boolean) => {
+    // Keep subtle red warning for over budget
     if (isOverBudget || percentUsed >= 100) {
       return 'bg-red-500/5 border-red-500/30';
-    } else if (percentUsed >= 90) {
-      return 'bg-red-500/5 border-red-500/30';
-    } else if (percentUsed >= 75) {
-      return 'bg-orange-500/5 border-orange-500/30';
-    } else if (percentUsed >= 50) {
-      return 'bg-yellow-500/5 border-yellow-500/30';
-    } else {
-      return 'bg-gray-800/20 border-gray-700';
     }
+    return 'bg-gray-800/20 border-gray-700';
   };
 
   const getButtonBorderColor = (percentUsed: number, isOverBudget: boolean) => {
-    if (isOverBudget || percentUsed >= 100) {
-      return 'border-red-500 text-red-400 hover:bg-red-500/10';
-    } else if (percentUsed >= 90) {
-      return 'border-red-500 text-red-400 hover:bg-red-500/10';
-    } else if (percentUsed >= 75) {
-      return 'border-orange-500 text-orange-400 hover:bg-orange-500/10';
-    } else if (percentUsed >= 50) {
-      return 'border-yellow-500 text-yellow-400 hover:bg-yellow-500/10';
-    } else {
-      return 'border-green-500 text-green-400 hover:bg-green-500/10';
-    }
+    // Monotone cyan theme for all buttons
+    return 'border-cyan-500 text-cyan-400 hover:bg-cyan-500/10';
   };
 
   return (
@@ -182,14 +158,14 @@ export function BudgetBarChart({ categories, totalIncome }: BudgetBarChartProps)
                       transition={{ duration: 1, ease: "easeOut" }}
                       className={`h-full rounded-full flex items-center justify-end pr-3 ${getProgressColor(percentUsed, isOverBudget)}`}
                     >
-                      <span className="text-white text-sm font-bold drop-shadow">
+                      <span className="text-black text-sm font-bold drop-shadow">
                         {Math.round(percentUsed)}%
                       </span>
                     </motion.div>
                   </div>
                   {isOverBudget && percentUsed > 100 && (
                     <div className="mt-2">
-                      <div className="flex justify-end text-sm text-red-400 font-semibold">
+                      <div className="flex justify-end text-sm text-cyan-400 font-semibold">
                         {Math.round(percentUsed - 100)}% over budget
                       </div>
                     </div>
@@ -277,9 +253,7 @@ export function BudgetBarChart({ categories, totalIncome }: BudgetBarChartProps)
                     animate={{ opacity: 1 }}
                     className="mt-3 pt-3 border-t border-gray-800"
                   >
-                    <p className={`text-sm font-semibold mono-numbers ${
-                      isOverBudget ? 'text-red-400' : 'text-green-400'
-                    }`}>
+                    <p className="text-sm font-semibold mono-numbers text-cyan-400">
                       {isOverBudget ? '⚠️ Over' : '✓ Under'} by {formatCurrency(Math.abs(difference))}
                     </p>
                   </motion.div>
