@@ -185,21 +185,21 @@ export function IncomeSection({ income, totalSpent, totalBudgeted, remainingBudg
           </p>
         </motion.div>
 
-        {/* Remaining */}
+        {/* Remaining to Spend */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="md:col-span-1"
         >
-          <h3 className="text-sm font-medium text-gray-500 mb-1">Remaining</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-1">Remaining to Spend</h3>
           <p className={`text-2xl font-bold ${
             remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'
           }`}>
             {formatCurrency(remainingBudget)}
           </p>
           <p className="text-xs text-gray-600 mt-1">
-            {Math.round((remainingBudget / income) * 100)}% of income
+            {remainingBudget >= 0 ? 'Available from budget' : 'Over budget'}
           </p>
         </motion.div>
       </div>

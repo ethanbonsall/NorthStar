@@ -49,7 +49,7 @@ export function getBudgetData(sessionKey: string, monthlyIncome?: number): Budge
     categories,
     totalSpent,
     totalBudgeted,
-    remainingBudget: budgetConfig.monthlyIncome - totalBudgeted,
+    remainingBudget: totalBudgeted - totalSpent,
     period,
     lastUpdated: budgetConfig.lastUpdated,
   };
