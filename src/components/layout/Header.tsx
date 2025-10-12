@@ -77,7 +77,7 @@ export function Header({ currentPage, selectedPeriod, onPeriodChange }: HeaderPr
               onClick={resetDemo}
               className="text-gray-400 hover:text-white"
             >
-              Reset Demo
+              Log Out
             </Button>
             {profile && (
               <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center border border-cyan-500/30">

@@ -62,28 +62,44 @@ export function BudgetBarChart({ categories, totalIncome }: BudgetBarChartProps)
   };
 
   const getProgressColor = (percentUsed: number, isOverBudget: boolean) => {
-    if (isOverBudget || percentUsed > 100) {
+    if (isOverBudget || percentUsed >= 100) {
       return 'bg-red-500';
-    } else if (percentUsed > 90) {
+    } else if (percentUsed >= 90) {
+      return 'bg-red-500';
+    } else if (percentUsed >= 75) {
       return 'bg-orange-500';
-    } else if (percentUsed > 75) {
+    } else if (percentUsed >= 50) {
       return 'bg-yellow-500';
-    } else if (percentUsed > 50) {
-      return 'bg-blue-500';
     } else {
       return 'bg-green-500';
     }
   };
 
   const getBackgroundColor = (percentUsed: number, isOverBudget: boolean) => {
-    if (isOverBudget || percentUsed > 100) {
+    if (isOverBudget || percentUsed >= 100) {
       return 'bg-red-500/5 border-red-500/30';
-    } else if (percentUsed > 90) {
+    } else if (percentUsed >= 90) {
+      return 'bg-red-500/5 border-red-500/30';
+    } else if (percentUsed >= 75) {
       return 'bg-orange-500/5 border-orange-500/30';
-    } else if (percentUsed > 75) {
+    } else if (percentUsed >= 50) {
       return 'bg-yellow-500/5 border-yellow-500/30';
     } else {
       return 'bg-gray-800/20 border-gray-700';
+    }
+  };
+
+  const getButtonBorderColor = (percentUsed: number, isOverBudget: boolean) => {
+    if (isOverBudget || percentUsed >= 100) {
+      return 'border-red-500 text-red-400 hover:bg-red-500/10';
+    } else if (percentUsed >= 90) {
+      return 'border-red-500 text-red-400 hover:bg-red-500/10';
+    } else if (percentUsed >= 75) {
+      return 'border-orange-500 text-orange-400 hover:bg-orange-500/10';
+    } else if (percentUsed >= 50) {
+      return 'border-yellow-500 text-yellow-400 hover:bg-yellow-500/10';
+    } else {
+      return 'border-green-500 text-green-400 hover:bg-green-500/10';
     }
   };
 
@@ -234,7 +250,7 @@ export function BudgetBarChart({ categories, totalIncome }: BudgetBarChartProps)
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={() => setSelectedCategory(category)}
-                          className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-500 hover:to-pink-500 transition-colors shadow-sm flex items-center gap-2"
+                          className={`px-4 py-2.5 bg-[#0a0a0a] border-2 rounded-lg transition-colors shadow-sm flex items-center gap-2 ${getButtonBorderColor(percentUsed, isOverBudget)}`}
                           title="View transactions"
                         >
                           <Receipt className="w-5 h-5" />

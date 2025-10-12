@@ -14,47 +14,63 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
 export function Dashboard() {
-  const { profile, suggestion, isBankConnected, connectBank, resetDemo } = useAuth();
+  const { profile, suggestion, isBankConnected, connectBank, resetDemo, sessionKey } = useAuth();
   const [budgetSnapshot, setBudgetSnapshot] = useState<BudgetSnapshot | null>(null);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate loading mock data
+    // Load real budget data from API
     const loadData = async () => {
-      // For MVP, use mock data from fixture
-      const mockBudget: BudgetSnapshot = {
-        period: '2025-10',
-        totalSpend: 3845.50,
-        byCategory: [
-          { name: 'Housing', amount: 1800, pctOfTotal: 46.8, trend: 0, transactions: 1 },
-          { name: 'Food & Dining', amount: 650, pctOfTotal: 16.9, trend: 8.2, transactions: 42 },
-          { name: 'Transportation', amount: 320, pctOfTotal: 8.3, trend: -5.1, transactions: 18 },
-          { name: 'Subscriptions', amount: 245.50, pctOfTotal: 6.4, trend: 18.3, transactions: 12 },
-          { name: 'Shopping', amount: 480, pctOfTotal: 12.5, trend: 12.0, transactions: 25 },
-          { name: 'Utilities', amount: 150, pctOfTotal: 3.9, trend: 2.1, transactions: 3 },
-          { name: 'Healthcare', amount: 200, pctOfTotal: 5.2, trend: 0, transactions: 2 },
-        ],
-        cashflow: {
-          inflow: [{ date: '2025-10-01', amount: 5500 }],
-          outflow: [
-            { date: '2025-10-01', amount: 1800 },
-            { date: '2025-10-05', amount: 125.50 },
-          ],
-        },
-        kpis: {
-          fixedPct: 52.3,
-          variablePct: 47.7,
-          savingsDelta: 1654.50,
-        },
-      };
+      if (!sessionKey) {
+        setLoading(false);
+        return;
+      }
 
-      setBudgetSnapshot(mockBudget);
-      setLoading(false);
+      try {
+        // Fetch budget data from API
+        const response = await fetch('/api/budgeting/data', {
+          headers: {
+            'x-ns-session': sessionKey,
+          },
+        });
+
+        if (response.ok) {
+          const { data } = await response.json();
+          
+          // Transform budget data to snapshot format for dashboard
+          const snapshot: BudgetSnapshot = {
+            period: data.period,
+            totalSpend: data.totalSpent,
+            byCategory: data.categories.map((cat: any) => ({
+              name: cat.name,
+              amount: cat.actualSpend,
+              pctOfTotal: (cat.actualSpend / data.totalSpent) * 100,
+              trend: cat.trend,
+              transactions: cat.transactionCount,
+            })),
+            cashflow: {
+              inflow: [{ date: data.period + '-01', amount: data.monthlyIncome }],
+              outflow: [],
+            },
+            kpis: {
+              fixedPct: 0,
+              variablePct: 0,
+              savingsDelta: data.remainingBudget,
+            },
+          };
+
+          setBudgetSnapshot(snapshot);
+        }
+      } catch (error) {
+        console.error('Failed to load budget data:', error);
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadData();
-  }, []);
+  }, [sessionKey]);
 
   if (!profile || !suggestion) {
     return null;

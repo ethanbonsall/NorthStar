@@ -47,8 +47,8 @@ export function UpcomingEventsCarousel({ events }: UpcomingEventsCarouselProps) 
   return (
     <div className="bg-[#0a0a0a] border border-cyan-500/20 rounded-lg p-4 glow-cyan h-full flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-cyan-400">Upcoming Events</h3>
-        <span className="text-sm text-gray-400">{events.length} events</span>
+        <h3 className="text-lg font-semibold text-cyan-400">Upcoming Transactions</h3>
+        <span className="text-sm text-gray-400">{events.length} transactions</span>
       </div>
 
       <div className="space-y-3 flex-1 overflow-y-auto pr-2">

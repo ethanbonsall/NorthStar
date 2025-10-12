@@ -17,7 +17,7 @@ import { AIBudgetOptimizer } from '@/components/budgeting/AIBudgetOptimizer';
 export default function BudgetingPage() {
   const currentPeriod = new Date().toISOString().slice(0, 7); // YYYY-MM
   const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod);
-  const { profile } = useAuth();
+  const { profile, suggestion } = useAuth();
 
   const { data: budgetData, isLoading: isLoadingBudget, error: budgetError } = useBudgetData(selectedPeriod);
   const { data: upcomingEvents, isLoading: isLoadingEvents } = useUpcomingEvents();
@@ -69,24 +69,15 @@ export default function BudgetingPage() {
 
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-          {budgetData && (
+          {budgetData && profile && suggestion && (
             <div className="space-y-6">
               {/* Income Section with Summary Cards */}
               <IncomeSection 
-                income={budgetData.monthlyIncome}
+                monthlyIncome={profile.monthlyIncome}
+                budgetAmount={suggestion.suggestedBudgetAmount}
                 totalSpent={budgetData.totalSpent}
-                totalBudgeted={budgetData.totalBudgeted}
                 remainingBudget={budgetData.remainingBudget}
               />
-
-              {/* AI Budget Optimizer - Moved to top for better visibility */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <AIBudgetOptimizer />
-              </motion.div>
 
               {/* AI Budget Summary */}
               <AIBudgetSummary />
@@ -126,10 +117,19 @@ export default function BudgetingPage() {
                 >
                   <BudgetBarChart 
                     categories={budgetData.categories} 
-                    totalIncome={budgetData.monthlyIncome}
+                    totalIncome={suggestion.suggestedBudgetAmount}
                   />
                 </motion.div>
               </div>
+
+              {/* AI Budget Optimizer - Moved to bottom */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                <AIBudgetOptimizer />
+              </motion.div>
             </div>
           )}
         </div>

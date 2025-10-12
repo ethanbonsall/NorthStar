@@ -8,6 +8,7 @@ import {
   updateCategoryAllocation,
   updateMultipleAllocations,
 } from '../fixtures/budgetConfiguration';
+import { mockStore } from '../mockStore';
 
 // In-memory store for budget data (session-based)
 const budgetStore = new Map<string, BudgetState>();
@@ -23,7 +24,16 @@ export function getBudgetData(sessionKey: string, monthlyIncome?: number): Budge
   // Get budget configuration from data model
   let budgetConfig = getBudgetConfiguration(sessionKey, period);
   
-  // If monthly income is provided (e.g., from initial setup), update it
+  // If profile exists with suggestion, use the suggestedBudgetAmount as the budget
+  const session = mockStore.getSession(sessionKey);
+  if (session.profile && session.suggestion) {
+    const profileBudgetAmount = session.suggestion.suggestedBudgetAmount;
+    if (profileBudgetAmount && profileBudgetAmount !== budgetConfig.monthlyIncome) {
+      budgetConfig = updateConfigIncome(sessionKey, profileBudgetAmount, period);
+    }
+  }
+  
+  // If monthly income is provided (e.g., from manual update), update it
   if (monthlyIncome && monthlyIncome !== budgetConfig.monthlyIncome) {
     budgetConfig = updateConfigIncome(sessionKey, monthlyIncome, period);
   }

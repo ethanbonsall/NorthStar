@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateIncome } from '@/lib/store/budgetStore';
+import { mockStore } from '@/lib/mockStore';
 
 export async function PUT(request: NextRequest) {
   try {
@@ -23,6 +24,26 @@ export async function PUT(request: NextRequest) {
     }
     
     const updatedBudget = updateIncome(sessionKey, monthlyIncome);
+    
+    // Also update the profile and suggestion to keep them in sync
+    const session = mockStore.getSession(sessionKey);
+    if (session.profile && session.suggestion) {
+      // Calculate new investment amount based on existing percentage
+      const investPct = session.suggestion.suggestedInvestPct;
+      const newInvestAmount = Math.round((session.profile.monthlyIncome * investPct) / 100);
+      const newBudgetAmount = session.profile.monthlyIncome - newInvestAmount;
+      
+      // Update profile with new budget amount (which is what budgeting system uses)
+      // Note: We keep the original monthlyIncome in profile, but update the budget allocation
+      mockStore.updateSession(sessionKey, {
+        suggestion: {
+          ...session.suggestion,
+          suggestedBudgetAmount: monthlyIncome,
+          // Recalculate investment amount if needed
+          suggestedInvestAmount: session.profile.monthlyIncome - monthlyIncome,
+        },
+      });
+    }
     
     return NextResponse.json({
       data: {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/lib/mockStore';
+import { updateMonthlyIncome } from '@/lib/fixtures/budgetConfiguration';
 
 export async function GET(request: NextRequest) {
   try {
@@ -51,6 +52,13 @@ export async function POST(request: NextRequest) {
       profile,
       suggestion,
     });
+
+    // Initialize budget configuration with the onboarded monthly income
+    // This ensures the budgeting system uses the correct income from onboarding
+    if (profile && profile.monthlyIncome && suggestion && suggestion.suggestedBudgetAmount) {
+      const period = new Date().toISOString().slice(0, 7);
+      updateMonthlyIncome(sessionKey, suggestion.suggestedBudgetAmount, period);
+    }
 
     return NextResponse.json({
       data: {
