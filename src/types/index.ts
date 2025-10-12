@@ -167,3 +167,105 @@ export interface ApiError {
     details?: any;
   };
 }
+
+// Budgeting Page Types
+export interface BudgetCategory {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  actualSpend: number;
+  budgetedAmount: number;
+  percentOfIncome: number;
+  transactionCount: number;
+  trend: number;
+  isEssential: boolean;
+}
+
+export interface BudgetState {
+  monthlyIncome: number;
+  categories: BudgetCategory[];
+  totalSpent: number;
+  totalBudgeted: number;
+  remainingBudget: number;
+  period: string;
+  lastUpdated: string;
+}
+
+export interface UpcomingEvent {
+  id: string;
+  type: 'subscription' | 'income';
+  title: string;
+  amount: number;
+  date: string;
+  category?: string;
+  status: 'pending' | 'confirmed' | 'overdue';
+  merchantLogo?: string;
+  isRecurring: boolean;
+  nextOccurrence?: string;
+}
+
+export interface AIOptimizationRequest {
+  currentBudget: BudgetState;
+  priority: 'balanced' | 'saving' | 'investing' | 'entertainment' | 'custom';
+  customPriority?: string;
+  constraints?: {
+    lockCategories?: string[];
+    minSavingsRate?: number;
+  };
+}
+
+export interface BudgetChange {
+  categoryId: string;
+  categoryName: string;
+  oldAmount: number;
+  newAmount: number;
+  difference: number;
+  reason: string;
+}
+
+export interface AIOptimizationResponse {
+  optimizedCategories: BudgetCategory[];
+  changes: BudgetChange[];
+  summary: {
+    totalSavings: number;
+    savingsRate: number;
+    riskReduction: number;
+    rationale: string;
+  };
+  aiModel: string;
+  generatedAt: string;
+}
+
+// Transaction Types
+export interface Transaction {
+  id: string;
+  date: string; // ISO date string
+  merchant: string;
+  amount: number;
+  category: string;
+  categoryName: string;
+  type: 'income' | 'expense';
+  description: string;
+  status: 'pending' | 'completed' | 'cancelled';
+  notes?: string;
+  tags?: string[];
+}
+
+// Budget Configuration Types
+export interface BudgetAllocation {
+  categoryId: string;
+  categoryName: string;
+  budgetedAmount: number;
+  lastModified: string; // ISO timestamp
+}
+
+export interface BudgetConfiguration {
+  id: string;
+  userId: string; // Session key
+  monthlyIncome: number;
+  allocations: BudgetAllocation[];
+  period: string; // YYYY-MM
+  createdAt: string;
+  lastUpdated: string;
+}
