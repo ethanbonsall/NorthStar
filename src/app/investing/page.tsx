@@ -3,7 +3,6 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { InvestingProvider, useInvestingContext } from '@/context/InvestingContext';
-import { PortfolioOptions } from '@/components/investing/PortfolioOptions';
 import { PortfolioBuilder } from '@/components/investing/PortfolioBuilder';
 import { InvestDashboard } from '@/components/investing/InvestDashboard';
 import { InvestChat } from '@/components/investing/InvestChat';
@@ -16,6 +15,8 @@ import {
 import { TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PortfolioAllocation } from '@/types/investing';
+import { PortfolioOption } from '@/types/investing';
+import { PortfolioOptions } from '@/components/investing/PortfolioOptions';
 
 function InvestingPageContent() {
   const {
@@ -158,7 +159,7 @@ function InvestingPageContent() {
   }, [portfolioSummary, portfolioLoading]);
 
   // Handle portfolio option selection
-  const handleOptionSelect = (option: PortfolioOption) => {
+  const handleOptionSelect = (option: import('@/types/investing').PortfolioOption) => {
     selectOption(option);
   };
 

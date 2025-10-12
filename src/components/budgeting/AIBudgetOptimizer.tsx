@@ -1,5 +1,6 @@
 'use client';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Bot, Loader2, Check, X, TrendingUp, Scale, PartyPopper, Edit3 } from 'lucide-react';
@@ -14,7 +15,12 @@ type Priority = 'balanced' | 'saving' | 'investing' | 'entertainment' | 'custom'
 
 interface OptimizationResult {
   changes: BudgetChange[];
-  summary: string;
+  summary: {
+    totalSavings: number;
+    savingsRate: number;
+    riskReduction: number;
+    rationale: string;
+  };
   explanation: string;
   aiModel?: string;
   generatedAt?: string;
@@ -172,20 +178,23 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
       // Extract detailed error message
       let errorMessage = 'AI optimization failed. ';
       
-      if (error?.response?.data?.error) {
-        const apiError = error.response.data.error;
-        errorMessage += `\n\nError: ${apiError.message}`;
-        if (apiError.code) {
-          errorMessage += `\n\nError Code: ${apiError.code}`;
+      if (error && typeof error === 'object' && 'response' in error) {
+        const errorWithResponse = error as { response?: { data?: { error?: any } } };
+        if (errorWithResponse.response?.data?.error) {
+          const apiError = errorWithResponse.response.data.error;
+          errorMessage += `\n\nError: ${apiError.message}`;
+          if (apiError.code) {
+            errorMessage += `\n\nError Code: ${apiError.code}`;
+          }
+          if (apiError.details) {
+            errorMessage += `\n\nDetails: ${apiError.details}`;
+          }
+          if (apiError.suggestion) {
+            errorMessage += `\n\nSuggestion: ${apiError.suggestion}`;
+          }
         }
-        if (apiError.details) {
-          errorMessage += `\n\nDetails: ${apiError.details}`;
-        }
-        if (apiError.suggestion) {
-          errorMessage += `\n\nSuggestion: ${apiError.suggestion}`;
-        }
-      } else if (error?.message) {
-        errorMessage += `\n\n${error.message}`;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage += `\n\n${(error as Error).message}`;
       } else {
         errorMessage += '\n\nPlease check the browser console for more details.';
       }
@@ -356,7 +365,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
           {/* Results */}
           <div className="space-y-6">
             {/* AI Explanation with Typing Animation */}
-            {optimizationResult.explanation && (
+            {optimizationResult?.explanation && (
               <div className="bg-black/40 backdrop-blur-sm rounded-lg p-5 border-2 border-purple-500/30 shadow-lg">
                 <div className="flex items-start gap-3 mb-3">
                   <Bot className="w-6 h-6 text-cyan-400 flex-shrink-0 mt-1" />
@@ -385,13 +394,15 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
                 <div>
                   <p className="text-sm text-gray-400">Total Savings</p>
                   <p className="text-2xl font-bold text-green-400 mono-numbers">
-                    {formatCurrency(optimizationResult.summary.totalSavings)}
+                    {optimizationResult?.summary?.totalSavings !== undefined
+                      ? formatCurrency(optimizationResult.summary.totalSavings)
+                      : '--'}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-400">Savings Rate</p>
                   <p className="text-2xl font-bold text-cyan-400 mono-numbers">
-                    {optimizationResult.summary.savingsRate}%
+                    {optimizationResult?.summary?.savingsRate ?? '--'}%
                   </p>
                 </div>
               </div>
@@ -403,7 +414,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
                 <h4 className="font-semibold text-white">Proposed Changes</h4>
               </div>
               <div className="divide-y divide-gray-800">
-                {optimizationResult.changes.map((change: BudgetChange) => (
+                {optimizationResult?.changes?.map((change: BudgetChange) => (
                   <div key={change.categoryId} className="p-4 hover:bg-gray-800/30 transition-colors">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
