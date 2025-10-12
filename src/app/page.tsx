@@ -1,22 +1,23 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { AuthPage } from '@/components/auth/AuthPage';
-import { Dashboard } from '@/components/dashboard/Dashboard';
+import { Loading } from '@/components/ui/Loading';
 
 export default function Home() {
-  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const { isOnboarded, isLoading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!isLoading) {
+      if (isOnboarded) {
+        router.push('/dashboard');
+      } else {
+        router.push('/onboard');
+      }
+    }
+  }, [isOnboarded, isLoading, router]);
 
-  return user ? <Dashboard /> : <AuthPage />;
+  return <Loading text="Loading NorthStar..." />;
 }

@@ -1,31 +1,169 @@
-export interface User {
-  id: string;
-  email: string;
-  age?: number;
-  jobStability?: 'stable' | 'moderate' | 'volatile';
-  incomeVariance?: 'low' | 'medium' | 'high';
-  location?: string;
-  costOfLivingMultiplier?: number;
-  monthlyInvestment?: number;
-  retirementTarget?: number;
-  riskLevel?: 'conservative' | 'moderate' | 'aggressive';
-  riskLevelLater?: 'conservative' | 'moderate' | 'aggressive';
+// Core User Profile Types
+export interface Profile {
+  age: number; // 16-100
+  zipcode: string; // For COL calculations
+  monthlyIncome: number; // Net monthly income (USD)
+  incomeStability: 'low' | 'med' | 'high';
+  dependents?: number; // Optional
+  hasDebt?: boolean; // Optional
+  createdAt: string; // ISO timestamp
 }
 
-export interface PortfolioItem {
+// Finance Suggestion Types
+export interface FinanceSuggestion {
+  suggestedInvestPct: number; // 0-100
+  suggestedBudgetPct: number; // 0-100
+  suggestedInvestAmount: number; // USD
+  suggestedBudgetAmount: number; // USD
+  rationale: string[]; // Explanation bullets
+  computedAt: string; // ISO timestamp
+}
+
+// Budget Types
+export interface CategorySpend {
+  name: string; // 'Housing', 'Food', 'Transport', etc.
+  amount: number;
+  pctOfTotal: number;
+  trend: number; // MoM change %
+  transactions?: number; // Count
+}
+
+export interface DataPoint {
+  date: string;
+  amount: number;
+}
+
+export interface BudgetSnapshot {
+  period: string; // 'YYYY-MM'
+  totalSpend: number;
+  byCategory: CategorySpend[];
+  cashflow: {
+    inflow: DataPoint[];
+    outflow: DataPoint[];
+  };
+  kpis: {
+    fixedPct: number;
+    variablePct: number;
+    savingsDelta: number;
+  };
+}
+
+export interface Subscription {
   id: string;
   name: string;
-  symbol: string;
-  weight: number;
-  category: 'stocks' | 'bonds' | 'commodities' | 'real-estate' | 'cash';
-  explanation: string;
-  riskLevel: 'low' | 'medium' | 'high';
+  category: string;
+  monthly: number; // USD
+  nextBillDate: string; // ISO date
+  trend: number; // Change from previous billing
+  status: 'active' | 'paused' | 'flagged';
+  merchantLogo?: string;
+}
+
+export interface SubscriptionsData {
+  items: Subscription[];
+  totalMonthly: number;
+  momChange: number;
+}
+
+// Investment Types
+export interface RiskQuestion {
+  id: string;
+  text: string;
+  type: 'likert' | 'choice' | 'numeric';
+  options?: string[];
+  weight: number; // For scoring
+}
+
+export interface RiskAnswers {
+  answers: { qid: string; value: string | number }[];
+  riskScore: number; // 0-100
+  riskBand: 'Conservative' | 'Moderate' | 'Aggressive';
+  computedAt: string;
+}
+
+export interface PortfolioAllocation {
+  symbol: string; // ETF ticker
+  name: string; // Full name
+  assetClass: 'equity' | 'bond' | 'cash' | 'alternative';
+  weightPct: number; // Target weight
+  currentWeightPct?: number; // Actual weight (if holdings exist)
+  rationale: string; // Why this asset
+}
+
+export interface PortfolioOption {
+  name: 'Conservative' | 'Moderate' | 'Aggressive';
+  description: string;
+  allocations: PortfolioAllocation[];
+  expectedReturn: number; // Annual %
+  volatility: number; // Annual %
+  maxDrawdown: number; // Historical worst %
 }
 
 export interface Portfolio {
-  items: PortfolioItem[];
-  totalValue: number;
-  expectedReturn: number;
-  riskScore: number;
+  id: string;
+  userId: string; // Session key
+  name: string;
+  riskBand: string;
+  allocations: PortfolioAllocation[];
+  monthlyContribution: number;
+  createdAt: string;
+  lastRebalancedAt?: string;
 }
 
+export interface PortfolioAlert {
+  type: 'rebalance' | 'contribution' | 'info';
+  severity: 'low' | 'medium' | 'high';
+  message: string;
+  actionable: boolean;
+}
+
+export interface PortfolioSummary {
+  portfolio: Portfolio;
+  totalValue: number; // Paper trading value
+  alerts: PortfolioAlert[];
+  performance: {
+    dayChange: number;
+    monthChange: number;
+    totalReturn: number;
+  };
+}
+
+// AI Insight Types
+export interface Insight {
+  id: string;
+  type: 'budget' | 'invest';
+  title: string;
+  text: string;
+  impactEstimate?: number; // USD savings or return %
+  confidence: 'low' | 'med' | 'high';
+  actionRef?: string; // Link to relevant UI section
+  createdAt: string;
+}
+
+// Session Data
+export interface SessionData {
+  profile: Profile | null;
+  suggestion: FinanceSuggestion | null;
+  budgetSnapshots: BudgetSnapshot[];
+  subscriptions: SubscriptionsData | null;
+  riskAnswers: RiskAnswers | null;
+  portfolio: Portfolio | null;
+  insights: Insight[];
+}
+
+// API Response Types
+export interface ApiResponse<T> {
+  data: T;
+  meta?: {
+    timestamp: string;
+    version: string;
+  };
+}
+
+export interface ApiError {
+  error: {
+    code: string;
+    message: string;
+    details?: any;
+  };
+}

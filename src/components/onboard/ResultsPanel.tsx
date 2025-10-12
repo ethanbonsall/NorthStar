@@ -1,0 +1,113 @@
+'use client';
+
+import React from 'react';
+import { FinanceSuggestion } from '@/types';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import { formatCurrency, formatPercent } from '@/lib/finance';
+
+interface ResultsPanelProps {
+  suggestion: FinanceSuggestion | null;
+  loading?: boolean;
+}
+
+export function ResultsPanel({ suggestion, loading }: ResultsPanelProps) {
+  if (loading) {
+    return (
+      <Card className="sticky top-4">
+        <CardHeader>
+          <CardTitle>Your Recommendation</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="animate-pulse space-y-4">
+            <div className="h-20 bg-gray-200 rounded"></div>
+            <div className="h-20 bg-gray-200 rounded"></div>
+            <div className="space-y-2">
+              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!suggestion) {
+    return (
+      <Card className="sticky top-4">
+        <CardHeader>
+          <CardTitle>Your Recommendation</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+              <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <p className="text-gray-600 text-sm">
+              Complete the form to see your personalized recommendation
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="sticky top-4">
+      <CardHeader>
+        <CardTitle>Your Recommendation</CardTitle>
+        <p className="text-sm text-gray-600 mt-1">
+          Based on your profile, here's what we suggest
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Investment Recommendation */}
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-green-900">Monthly Investment</span>
+            <span className="text-xs text-green-700">{formatPercent(suggestion.suggestedInvestPct)}</span>
+          </div>
+          <div className="text-3xl font-bold text-green-900">
+            {formatCurrency(suggestion.suggestedInvestAmount)}
+          </div>
+        </div>
+
+        {/* Budget Recommendation */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-blue-900">Monthly Budget</span>
+            <span className="text-xs text-blue-700">{formatPercent(suggestion.suggestedBudgetPct)}</span>
+          </div>
+          <div className="text-3xl font-bold text-blue-900">
+            {formatCurrency(suggestion.suggestedBudgetAmount)}
+          </div>
+        </div>
+
+        {/* Rationale */}
+        <div className="pt-4 border-t border-gray-200">
+          <h4 className="text-sm font-semibold text-gray-900 mb-2">Why this split?</h4>
+          <ul className="space-y-2">
+            {suggestion.rationale.map((reason, index) => (
+              <li key={index} className="text-sm text-gray-700 flex items-start">
+                <svg className="w-4 h-4 text-blue-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>{reason}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Disclaimer */}
+        <div className="pt-4 border-t border-gray-200">
+          <p className="text-xs text-gray-500">
+            This recommendation is a starting point. You can adjust it anytime based on your goals and comfort level.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+

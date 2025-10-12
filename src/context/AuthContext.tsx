@@ -1,91 +1,85 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User } from '@/types';
+import { Profile, FinanceSuggestion } from '@/types';
 
 interface AuthContextType {
-  user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  signup: (email: string, password: string) => Promise<boolean>;
-  logout: () => void;
-  updateUser: (userData: Partial<User>) => void;
+  sessionKey: string | null;
+  profile: Profile | null;
+  suggestion: FinanceSuggestion | null;
+  isOnboarded: boolean;
   isLoading: boolean;
+  updateProfile: (profile: Profile, suggestion: FinanceSuggestion) => void;
+  resetDemo: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [sessionKey, setSessionKey] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [suggestion, setSuggestion] = useState<FinanceSuggestion | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing session only on client side
+    // Initialize session key on client side
     if (typeof window !== 'undefined') {
-      const savedUser = localStorage.getItem('northstar-user');
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
+      let key = localStorage.getItem('ns:sessionKey');
+      
+      if (!key) {
+        // Generate new session key
+        key = `ns:session:${crypto.randomUUID()}`;
+        localStorage.setItem('ns:sessionKey', key);
+      }
+      
+      setSessionKey(key);
+
+      // Load profile and suggestion if they exist
+      const savedProfile = localStorage.getItem('ns:profile');
+      const savedSuggestion = localStorage.getItem('ns:suggestion');
+
+      if (savedProfile) {
+        setProfile(JSON.parse(savedProfile));
+      }
+      if (savedSuggestion) {
+        setSuggestion(JSON.parse(savedSuggestion));
       }
     }
+    
     setIsLoading(false);
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  const updateProfile = (newProfile: Profile, newSuggestion: FinanceSuggestion) => {
+    setProfile(newProfile);
+    setSuggestion(newSuggestion);
     
-    // Simple validation for demo
-    if (email && password) {
-      const userData: User = {
-        id: '1',
-        email,
-      };
-      setUser(userData);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('northstar-user', JSON.stringify(userData));
-      }
-      return true;
-    }
-    return false;
-  };
-
-  const signup = async (email: string, password: string): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Simple validation for demo
-    if (email && password) {
-      const userData: User = {
-        id: '1',
-        email,
-      };
-      setUser(userData);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('northstar-user', JSON.stringify(userData));
-      }
-      return true;
-    }
-    return false;
-  };
-
-  const logout = () => {
-    setUser(null);
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('northstar-user');
+      localStorage.setItem('ns:profile', JSON.stringify(newProfile));
+      localStorage.setItem('ns:suggestion', JSON.stringify(newSuggestion));
     }
   };
 
-  const updateUser = (userData: Partial<User>) => {
-    if (user) {
-      const updatedUser = { ...user, ...userData };
-      setUser(updatedUser);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('northstar-user', JSON.stringify(updatedUser));
-      }
+  const resetDemo = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.clear();
+      window.location.href = '/';
     }
   };
+
+  const isOnboarded = profile !== null && suggestion !== null;
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, updateUser, isLoading }}>
+    <AuthContext.Provider
+      value={{
+        sessionKey,
+        profile,
+        suggestion,
+        isOnboarded,
+        isLoading,
+        updateProfile,
+        resetDemo,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -98,4 +92,3 @@ export function useAuth() {
   }
   return context;
 }
-

@@ -1,192 +1,235 @@
-# NorthStar - Financial Planning Web App
+# 🌟 NorthStar - AI-Backed Budgeting & Investing
 
-A comprehensive financial planning web application built with Next.js, TypeScript, and Tailwind CSS. NorthStar helps users create personalized investment portfolios based on their financial situation, risk tolerance, and goals!
+An AI-assisted personal finance application that helps users manage their budget and build personalized investment portfolios.
 
-## Features
+## 🚀 Quick Start
 
-### 🔐 Authentication System
-- Sign in/Sign up with email and password
-- Secure user session management
-- Local storage persistence
-
-### 📋 Personalized Questionnaire
-- Age-based investment recommendations
-- Job stability assessment
-- Income variance analysis
-- Location-based cost of living adjustments
-- Dynamic risk level calculation
-
-### 💰 Investment Calculator
-- Monthly investment amount calculation
-- Retirement target estimation
-- Risk level assessment (Conservative, Moderate, Aggressive)
-- Cost of living adjustments
-
-### 📊 Portfolio Builder
-- Direct-index-style portfolio templates
-- Risk parity and factor tilt balancing
-- Asset exclusion and overweight options
-- Real-time portfolio allocation
-
-### 🎨 Animated Dashboard
-- Interactive portfolio visualization
-- Pie charts showing asset allocation
-- Hover explanations for each component
-- Investment summary cards
-- Responsive design
-
-### 🤖 AI Financial Advisor
-- Powered by Google Gemini AI
-- Personalized financial advice based on user profile
-- Real-time chat interface
-- Context-aware recommendations
-- Investment strategy guidance
-- Portfolio optimization suggestions
-
-### 📈 Portfolio Components
-- **Stocks**: Total Stock Market (VTI), Tech Megacaps (QQQ), International (VXUS)
-- **Bonds**: Intermediate Treasuries (VGIT), Short-term Treasuries (VGSH)
-- **Real Estate**: REITs (VNQ)
-- **Commodities**: Commodity ETFs (DJP)
-- **Sector ETFs**: Energy (VDE), Healthcare (VHT)
-
-## Technology Stack
-
-- **Frontend**: Next.js 15, React 18, TypeScript
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Charts**: Recharts
-- **Icons**: Lucide React
-- **State Management**: React Context API
-- **AI**: Google Gemini API
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd NorthStar
-```
-
-2. Install dependencies:
-```bash
+# Install dependencies
 npm install
-```
 
-3. Set up Google Gemini API (Free):
-   - Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-   - Sign in with your Google account
-   - Click "Get API Key" and create a new key
-   - Create a `.env.local` file in the root directory:
-   ```bash
-   echo "GEMINI_API_KEY=your_api_key_here" > .env.local
-   ```
-   - Replace `your_api_key_here` with your actual API key
-   - The app uses the free `gemini-2.5-flash` model via REST API
-
-4. Start the development server:
-```bash
+# Run development server
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Project Structure
+## 📱 What's Built
 
-```
-src/
-├── app/                    # Next.js app directory
-│   ├── layout.tsx         # Root layout with AuthProvider
-│   └── page.tsx           # Main page component
-├── components/            # React components
-│   ├── auth/             # Authentication components
-│   ├── chatbot/          # AI chatbot components
-│   ├── dashboard/        # Dashboard components
-│   ├── questionnaire/   # Questionnaire components
-│   └── ui/              # Reusable UI components
-├── context/             # React Context providers
-├── types/               # TypeScript type definitions
-└── lib/                 # Utility functions
-```
+### ✅ Fully Functional
 
-## Key Components
+1. **Onboarding Flow** - Complete 3-step wizard with real-time calculations
+2. **Dashboard** - Overview with KPIs, charts, and navigation
+3. **Session Management** - localStorage-based user sessions
+4. **Financial Calculations** - Intelligent invest/budget split recommendations
 
-### AuthPage
-- Handles user authentication flow
-- Toggles between login and signup forms
-- Manages questionnaire flow for new users
+### 🚧 Ready for Development
 
-### Questionnaire
-- Multi-step form collecting user financial data
-- Calculates investment recommendations
-- Progress tracking with animations
+1. **Budgeting Page** - Placeholder with specifications (for your partner)
+2. **Investing Page** - Placeholder with specifications (for you)
+
+## 📂 Key Files
+
+- **`SYSTEM_DESIGN.md`** - Complete technical specification (200+ pages)
+- **`DEVELOPMENT.md`** - Detailed development guide for both developers
+- **`src/app/`** - All pages and API routes
+- **`src/components/`** - Reusable UI components
+- **`src/lib/finance.ts`** - Core financial calculation logic
+- **`src/types/index.ts`** - All TypeScript type definitions
+
+## 🎯 Features
+
+### Onboarding
+- Age-based investment recommendations
+- Location-aware cost of living adjustments
+- Income stability analysis
+- Real-time calculation preview
+- Smart validation and error handling
 
 ### Dashboard
-- Main application interface
-- Tabbed navigation (Overview, Portfolio, Settings)
-- Investment summary and portfolio visualization
+- Monthly income, investment, and budget KPIs
+- Spending breakdown pie chart (mock data)
+- Investment allocation visualization
+- Quick navigation to all sections
+- Reset demo functionality
 
-### PortfolioVisualization
-- Interactive pie chart showing asset allocation
-- Hover explanations for each component
-- Risk level indicators
+## 🏗️ Architecture
 
-### PortfolioBuilder
-- Custom portfolio creation tool
-- Asset exclusion and overweight options
-- Real-time portfolio generation
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS 4.0
+- **Charts**: Recharts 3.x
+- **State**: React Context + localStorage
+- **Data**: Mock in-memory store (no database for MVP)
 
-### ChatbotPage
-- AI-powered financial advisor interface
-- Real-time chat with Google Gemini
-- Context-aware responses based on user profile
-- Investment advice and portfolio recommendations
+## 🔄 User Flow
 
-## Investment Logic
+```
+Landing → Onboarding (3 steps) → Dashboard → Budgeting/Investing
+```
 
-The app uses sophisticated algorithms to determine optimal investment strategies:
+### Example Onboarding
 
-1. **Age-based adjustments**: Younger investors can take more risk
-2. **Job stability factors**: Stable jobs allow for more aggressive investing
-3. **Income variance**: Lower variance enables higher investment amounts
-4. **Cost of living**: Adjusts recommendations based on local expenses
-5. **Risk parity**: Balances portfolio risk across different asset classes
+1. **Age**: 28
+2. **ZIP Code**: 94105
+3. **Monthly Income**: $5,500
+4. **Stability**: High
 
-## Portfolio Explanations
+**Result**: Invest $1,375/month (25%) | Budget $4,125/month (75%)
 
-Each portfolio component includes plain English explanations:
-- "We added Intermediate Treasuries to stabilize drawdowns; weight = 25%"
-- "Tech Megacaps for higher growth potential; weight = 15%"
-- "Real estate for diversification; weight = 10%"
+## 🎨 Tech Stack
 
-## Future Enhancements
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Next.js | 15.5.4 | React framework |
+| React | 19.1.0 | UI library |
+| TypeScript | 5.x | Type safety |
+| Tailwind CSS | 4.0 | Styling |
+| Recharts | 3.2.1 | Data visualization |
+| Lucide React | 0.545.0 | Icons |
 
-- [ ] Real-time market data integration
-- [ ] Advanced portfolio optimization algorithms
-- [ ] Tax-loss harvesting strategies
-- [ ] Rebalancing recommendations
-- [ ] Performance tracking
-- [ ] Social features and sharing
-- [ ] Mobile app development
+## 📖 Documentation
 
-## Contributing
+### For Developers
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+- **`DEVELOPMENT.md`** - Start here for development workflow
+- **`SYSTEM_DESIGN.md`** - Complete technical specifications
 
-## License
+### Division of Work
 
-This project is licensed under the MIT License.
+**Budgeting (Partner):**
+- Spending analytics with charts
+- Subscription management
+- Cashflow timeline
+- AI insights panel
 
-## Support
+**Investing (You):**
+- Risk questionnaire
+- Portfolio builder
+- Investment dashboard
+- AI copilot chat
 
-For questions or support, please open an issue in the repository.
+## 🧪 Test the App
+
+1. Start the dev server: `npm run dev`
+2. Visit `http://localhost:3000`
+3. Complete onboarding with sample data
+4. Explore the dashboard
+5. Check out placeholder pages
+
+## 🗂️ Project Structure
+
+```
+NorthStar/
+├── src/
+│   ├── app/              # Next.js pages & API routes
+│   ├── components/       # React components
+│   ├── context/          # React Context providers
+│   ├── lib/              # Utility functions
+│   └── types/            # TypeScript definitions
+├── public/               # Static assets
+├── SYSTEM_DESIGN.md      # Technical specification
+├── DEVELOPMENT.md        # Development guide
+└── README.md             # This file
+```
+
+## 🎯 Next Steps
+
+### Immediate
+1. Review `DEVELOPMENT.md` for detailed setup
+2. Read `SYSTEM_DESIGN.md` for your assigned section
+3. Create your feature branch
+4. Start building!
+
+### For Budgeting Developer
+- Implement spending analytics (Section 6 of SYSTEM_DESIGN.md)
+- Build subscription manager
+- Add cashflow visualization
+
+### For Investing Developer
+- Implement risk questionnaire (Section 7 of SYSTEM_DESIGN.md)
+- Build portfolio builder
+- Create AI copilot interface
+
+## 🔐 Session Management
+
+- **Session Key**: Auto-generated UUID in localStorage
+- **Profile Data**: User age, income, location
+- **Suggestions**: Investment/budget recommendations
+- **Reset**: Clear all data with "Reset Demo" button
+
+## 🎨 Design Tokens
+
+### Colors
+- **Primary**: Blue (#2563eb)
+- **Success**: Green (#059669)
+- **Warning**: Amber (#d97706)
+- **Error**: Red (#dc2626)
+
+### Typography
+- **Font**: Geist Sans (system font)
+- **Sizes**: sm (14px), base (16px), lg (18px), xl (20px)
+
+## 🚀 Deployment
+
+Ready to deploy on Vercel:
+
+```bash
+vercel
+```
+
+Or push to GitHub and connect to Vercel for automatic deployments.
+
+## 📊 Mock Data
+
+The app includes realistic mock data for:
+- Budget snapshots with 7 categories
+- Spending trends and transactions
+- Subscriptions (Netflix, Spotify, etc.)
+- All data is client-side for MVP demo
+
+## 🤝 Contributing
+
+1. Create a feature branch
+2. Make your changes
+3. Test thoroughly
+4. Create a pull request
+5. Get review from partner
+
+## 📄 License
+
+MIT License - Educational project for hackathons and demos.
+
+## 💡 Tips
+
+- **Use the system design doc** - It has complete API specs and data models
+- **Check existing components** - Lots of reusable UI in `src/components/ui/`
+- **Test frequently** - Run the dev server and test your changes live
+- **Communicate** - Coordinate with your partner on shared dependencies
+
+## 🎉 Features Highlight
+
+### Intelligent Recommendations
+- Age-based investment allocation (younger = more aggressive)
+- Income stability adjustments
+- Dependent-aware budget calculations
+- Debt consideration in recommendations
+
+### Beautiful UI
+- Modern gradient backgrounds
+- Responsive design (mobile & desktop)
+- Smooth animations and transitions
+- Accessible components
+
+### Developer-Friendly
+- Full TypeScript coverage
+- Clear component hierarchy
+- Comprehensive documentation
+- Mock data for quick development
+
+---
+
+**Built with ❤️ for the NorthStar hackathon**
+
+For questions or issues, refer to `DEVELOPMENT.md` or `SYSTEM_DESIGN.md`.
+
+**Ready to build something amazing! 🚀**
