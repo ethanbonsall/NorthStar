@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Bot, Loader2, Check, X, TrendingUp, Scale, PartyPopper, Edit3 } from 'lucide-react';
 import { useOptimizeBudget, useApplyOptimization } from '@/hooks/useBudgeting';
 import { BudgetChange } from '@/types';
@@ -223,24 +224,51 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
   };
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg shadow-sm border-2 border-blue-200 p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div 
+      className="rounded-lg border-2 border-cyan-500/30 p-6 glow-cyan relative overflow-hidden"
+      style={{
+        background: 'linear-gradient(135deg, #1a0b2e 0%, #0a1929 25%, #0d1b2a 50%, #0f172a 75%, #1a0b3e 100%)',
+      }}
+    >
+      {/* Animated background gradient overlay */}
+      <motion.div 
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.12) 25%, rgba(6, 182, 212, 0.15) 50%, rgba(139, 92, 246, 0.12) 75%, rgba(168, 85, 247, 0.15) 100%)',
+          backgroundSize: '200% 200%',
+        }}
+        animate={{
+          backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "linear"
+        }}
+      />
+      
+      {/* Floating orbs for AI effect */}
+      <div className="absolute top-0 right-1/4 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" style={{ animationDelay: '1s' }} />
+      <div className="absolute top-1/2 left-1/3 w-24 h-24 bg-blue-500/15 rounded-full blur-2xl animate-pulse pointer-events-none" style={{ animationDelay: '2s' }} />
+      
+      <div className="flex items-center justify-between mb-6 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-            <Bot className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center glow-cyan-strong">
+            <Bot className="w-6 h-6 text-black" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-gray-900">AI Budget Optimizer</h3>
-            <p className="text-sm text-gray-600">Gemini AI analyzes your budget configuration</p>
+            <h3 className="text-xl font-bold text-white">AI Budget Optimizer</h3>
+            <p className="text-sm text-gray-400">Gemini AI analyzes your budget configuration</p>
           </div>
         </div>
       </div>
 
       {!showResults ? (
-        <>
+        <div className="relative z-10">
           {/* Priority Selector */}
           <div className="mb-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
+            <label className="block text-sm font-semibold text-gray-300 mb-3">
               Select Optimization Priority:
             </label>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -254,15 +282,15 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
                     onClick={() => setSelectedPriority(priority.value)}
                     className={`p-3 rounded-lg border-2 transition-all text-left ${
                       isSelected
-                        ? 'border-blue-500 bg-blue-100 shadow-md'
-                        : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50'
+                        ? 'border-cyan-500 bg-cyan-500/10 shadow-md glow-cyan'
+                        : 'border-gray-700 bg-gray-900/30 hover:border-cyan-500/50 hover:bg-cyan-500/5'
                     }`}
                   >
-                    <Icon className={`w-5 h-5 mb-2 ${isSelected ? 'text-blue-600' : 'text-gray-500'}`} />
-                    <p className={`font-semibold text-sm ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}>
+                    <Icon className={`w-5 h-5 mb-2 ${isSelected ? 'text-cyan-400' : 'text-gray-400'}`} />
+                    <p className={`font-semibold text-sm ${isSelected ? 'text-cyan-300' : 'text-white'}`}>
                       {priority.label}
                     </p>
-                    <p className="text-xs text-gray-600 mt-1">{priority.description}</p>
+                    <p className="text-xs text-gray-400 mt-1">{priority.description}</p>
                   </button>
                 );
               })}
@@ -272,18 +300,18 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
           {/* Custom Priority Input */}
           {selectedPriority === 'custom' && (
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Describe your priority:
               </label>
               <textarea
                 value={customPriority}
                 onChange={(e) => setCustomPriority(e.target.value)}
                 placeholder="e.g., Save for vacation, reduce subscriptions, focus on health..."
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full px-4 py-3 bg-[#1a1a1a] border border-cyan-500/30 text-white rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 resize-none placeholder:text-gray-500"
                 rows={3}
                 maxLength={200}
               />
-              <p className="text-xs text-gray-500 mt-1">{customPriority.length}/200 characters</p>
+              <p className="text-xs text-gray-400 mt-1">{customPriority.length}/200 characters</p>
             </div>
           )}
 
@@ -291,7 +319,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
           <button
             onClick={handleOptimize}
             disabled={isDisabled || optimizeBudget.isPending || (selectedPriority === 'custom' && !customPriority.trim())}
-            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold py-4 px-6 rounded-lg hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-semibold py-4 px-6 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all glow-cyan-strong flex items-center justify-center gap-3"
           >
             {optimizeBudget.isPending ? (
               <>
@@ -307,33 +335,33 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
           </button>
 
           {optimizeBudget.isError && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-800">
+            <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <p className="text-sm text-red-400">
                 Unable to optimize right now. Please try again or adjust your budget manually.
               </p>
             </div>
           )}
-        </>
+        </div>
       ) : (
-        <>
+        <div className="relative z-10">
           {/* Results */}
           <div className="space-y-6">
             {/* AI Explanation with Typing Animation */}
             {optimizationResult.explanation && (
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 border-2 border-blue-300">
+              <div className="bg-black/40 backdrop-blur-sm rounded-lg p-5 border-2 border-purple-500/30 shadow-lg">
                 <div className="flex items-start gap-3 mb-3">
-                  <Bot className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                  <Bot className="w-6 h-6 text-cyan-400 flex-shrink-0 mt-1" />
                   <div className="flex-1">
-                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
+                    <h4 className="font-bold text-lg text-white mb-2 flex items-center gap-2">
                       AI Analysis
                       {isTyping && (
-                        <span className="inline-block w-2 h-4 bg-blue-600 rounded-sm animate-pulse" />
+                        <span className="inline-block w-2 h-4 bg-cyan-400 rounded-sm animate-pulse" />
                       )}
                     </h4>
-                    <p className="text-gray-800 leading-relaxed">
+                    <p className="text-gray-300 leading-relaxed">
                       {displayedExplanation}
                       {isTyping && (
-                        <span className="inline-block w-0.5 h-5 bg-blue-600 ml-1 animate-pulse align-middle" />
+                        <span className="inline-block w-0.5 h-5 bg-cyan-400 ml-1 animate-pulse align-middle" />
                       )}
                     </p>
                   </div>
@@ -342,18 +370,18 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
             )}
             
             {/* Summary */}
-            <div className="bg-white rounded-lg p-5 border border-blue-200">
-              <h4 className="font-bold text-lg text-gray-900 mb-3">Optimization Summary</h4>
+            <div className="bg-black/40 backdrop-blur-sm rounded-lg p-5 border border-purple-500/30 shadow-lg">
+              <h4 className="font-bold text-lg text-white mb-3">Optimization Summary</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-gray-600">Total Savings</p>
-                  <p className="text-2xl font-bold text-green-600">
+                  <p className="text-sm text-gray-400">Total Savings</p>
+                  <p className="text-2xl font-bold text-green-400 mono-numbers">
                     {formatCurrency(optimizationResult.summary.totalSavings)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Savings Rate</p>
-                  <p className="text-2xl font-bold text-blue-600">
+                  <p className="text-sm text-gray-400">Savings Rate</p>
+                  <p className="text-2xl font-bold text-cyan-400 mono-numbers">
                     {optimizationResult.summary.savingsRate}%
                   </p>
                 </div>
@@ -361,24 +389,24 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
             </div>
 
             {/* Changes Table */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <div className="p-4 bg-gray-50 border-b border-gray-200">
-                <h4 className="font-semibold text-gray-900">Proposed Changes</h4>
+            <div className="bg-gray-900/30 rounded-lg border border-gray-700 overflow-hidden">
+              <div className="p-4 bg-gray-800/50 border-b border-gray-700">
+                <h4 className="font-semibold text-white">Proposed Changes</h4>
               </div>
-              <div className="divide-y divide-gray-200">
+              <div className="divide-y divide-gray-800">
                 {optimizationResult.changes.map((change: BudgetChange) => (
-                  <div key={change.categoryId} className="p-4 hover:bg-gray-50">
+                  <div key={change.categoryId} className="p-4 hover:bg-gray-800/30 transition-colors">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
-                        <p className="font-semibold text-gray-900">{change.categoryName}</p>
-                        <p className="text-xs text-gray-600 mt-1">{change.reason}</p>
+                        <p className="font-semibold text-white">{change.categoryName}</p>
+                        <p className="text-xs text-gray-400 mt-1">{change.reason}</p>
                       </div>
                       <div className="text-right ml-4">
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-300 mono-numbers">
                           {formatCurrency(change.oldAmount)} → {formatCurrency(change.newAmount)}
                         </p>
-                        <p className={`text-sm font-semibold ${
-                          change.difference < 0 ? 'text-red-600' : 'text-green-600'
+                        <p className={`text-sm font-semibold mono-numbers ${
+                          change.difference < 0 ? 'text-red-400' : 'text-green-400'
                         }`}>
                           {change.difference > 0 ? '+' : ''}{formatCurrency(change.difference)}
                         </p>
@@ -394,7 +422,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
               <button
                 onClick={handleAccept}
                 disabled={applyOptimization.isPending}
-                className="flex-1 bg-green-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                className="flex-1 bg-green-500 hover:bg-green-600 text-black font-semibold py-3 px-6 rounded-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
                 {applyOptimization.isPending ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -406,14 +434,14 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
               <button
                 onClick={handleReject}
                 disabled={applyOptimization.isPending}
-                className="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-semibold py-3 px-6 rounded-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
                 <X className="w-5 h-5" />
                 Reject
               </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

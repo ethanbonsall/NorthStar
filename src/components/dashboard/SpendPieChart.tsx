@@ -57,7 +57,6 @@ export function SpendPieChart({ categories }: SpendPieChartProps) {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, pct }: any) => `${name}: ${pct.toFixed(0)}%`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
@@ -90,15 +89,6 @@ export function SpendPieChart({ categories }: SpendPieChartProps) {
                     <span className="font-semibold text-white mono-numbers">
                       ${cat.amount.toFixed(0)}
                     </span>
-                    {cat.trend !== 0 && (
-                      <span
-                        className={`text-xs mono-numbers ${
-                          cat.trend > 0 ? 'text-red-400' : 'text-green-400'
-                        }`}
-                      >
-                        {cat.trend > 0 ? '↑' : '↓'}{Math.abs(cat.trend).toFixed(1)}%
-                      </span>
-                    )}
                   </div>
                 </motion.div>
               ))}

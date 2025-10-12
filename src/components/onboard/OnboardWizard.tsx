@@ -27,6 +27,7 @@ export function OnboardWizard() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [suggestion, setSuggestion] = useState<FinanceSuggestion | null>(null);
   const [adjustedSuggestion, setAdjustedSuggestion] = useState<FinanceSuggestion | null>(null);
+  const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
 
   // Calculate suggestion whenever relevant fields change
   useEffect(() => {
@@ -114,7 +115,7 @@ export function OnboardWizard() {
     router.push('/dashboard');
   };
 
-  const handleInvestmentSliderChange = (newInvestPct: number) => {
+  const handleInvestmentSliderChange = (newInvestPct: number, fromPreset?: string) => {
     if (!suggestion) return;
 
     const monthlyIncome = parseFloat(formData.monthlyIncome);
@@ -129,6 +130,14 @@ export function OnboardWizard() {
       suggestedInvestAmount: investAmount,
       suggestedBudgetAmount: budgetAmount,
     });
+
+    // Update selected preset if this change came from a preset button
+    if (fromPreset !== undefined) {
+      setSelectedPreset(fromPreset);
+    } else {
+      // Clear selected preset when slider is manually moved
+      setSelectedPreset(null);
+    }
   };
 
   const updateField = (field: string, value: string | boolean) => {
@@ -465,19 +474,28 @@ export function OnboardWizard() {
                             { label: 'Conservative', percent: 15 },
                             { label: 'Balanced', percent: 25 },
                             { label: 'Aggressive', percent: 35 }
-                          ].map((preset) => (
-                            <motion.button
-                              key={preset.label}
-                              type="button"
-                              onClick={() => handleInvestmentSliderChange(preset.percent)}
-                              className="px-4 py-3 text-sm bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg hover:border-cyan-400 hover:bg-cyan-500/10 transition-all"
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              <div className="font-semibold text-gray-200">{preset.label}</div>
-                              <div className="text-xs text-cyan-400 mono-numbers">{preset.percent}% invest</div>
-                            </motion.button>
-                          ))}
+                          ].map((preset) => {
+                            const isSelected = selectedPreset === preset.label;
+                            return (
+                              <motion.button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => handleInvestmentSliderChange(preset.percent, preset.label)}
+                                className={`px-4 py-3 text-sm border-2 rounded-lg transition-all ${
+                                  isSelected
+                                    ? 'bg-cyan-500/20 border-cyan-400 glow-cyan'
+                                    : 'bg-gray-900/50 border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10'
+                                }`}
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                              >
+                                <div className={`font-semibold ${isSelected ? 'text-cyan-300' : 'text-gray-200'}`}>
+                                  {preset.label}
+                                </div>
+                                <div className="text-xs text-cyan-400 mono-numbers">{preset.percent}% invest</div>
+                              </motion.button>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -486,7 +504,10 @@ export function OnboardWizard() {
                         <div className="text-center">
                           <button
                             type="button"
-                            onClick={() => setAdjustedSuggestion(null)}
+                            onClick={() => {
+                              setAdjustedSuggestion(null);
+                              setSelectedPreset(null);
+                            }}
                             className="text-sm text-cyan-400 hover:text-cyan-300 underline transition-colors"
                           >
                             Reset to our suggested allocation

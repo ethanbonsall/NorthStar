@@ -24,10 +24,10 @@ export default function BudgetingPage() {
 
   if (isLoadingBudget) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-black grid-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600">Loading your budget...</p>
+          <Loader2 className="w-12 h-12 animate-spin text-cyan-400 mx-auto mb-4" />
+          <p className="text-gray-400">Loading your budget...</p>
         </div>
       </div>
     );
@@ -35,16 +35,16 @@ export default function BudgetingPage() {
 
   if (budgetError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-black grid-background flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-red-500/20 border-2 border-red-500/30 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl">⚠️</span>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Unable to Load Budget</h2>
-          <p className="text-gray-600 mb-6">There was an error loading your budget data. Please try again.</p>
+          <h2 className="text-2xl font-bold text-white mb-2">Unable to Load Budget</h2>
+          <p className="text-gray-400 mb-6">There was an error loading your budget data. Please try again.</p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-semibold px-6 py-3 rounded-lg transition-colors glow-cyan"
           >
             Back to Dashboard
           </Link>
@@ -60,9 +60,15 @@ export default function BudgetingPage() {
         selectedPeriod={selectedPeriod}
         onPeriodChange={setSelectedPeriod}
       />
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen bg-black grid-background">
+        {/* Ambient light effects */}
+        <div className="fixed inset-0 pointer-events-none">
+          <div className="absolute top-0 right-1/3 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
+          <div className="absolute bottom-1/4 left-1/3 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px]" />
+        </div>
+
         {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
           {budgetData && (
             <div className="space-y-6">
               {/* Income Section with Summary Cards */}
@@ -79,11 +85,12 @@ export default function BudgetingPage() {
               {/* Chart and Bar Chart Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" id="budget-overview">
                 {/* Left Column - Pie Chart and Upcoming Events */}
-                <div className="lg:col-span-1 space-y-6">
+                <div className="lg:col-span-1 flex flex-col gap-6">
                   <motion.div 
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3 }}
+                    className="flex-1"
                   >
                     <SpendingPieChart categories={budgetData.categories} />
                   </motion.div>
@@ -94,6 +101,7 @@ export default function BudgetingPage() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.4 }}
+                      className="flex-1"
                     >
                       <UpcomingEventsCarousel events={upcomingEvents} />
                     </motion.div>
