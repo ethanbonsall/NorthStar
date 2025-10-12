@@ -5,6 +5,9 @@ An AI-assisted personal finance application that helps users manage their budget
 ## 🚀 Quick Start
 
 ```bash
+# Switch to proper branch
+git switch a
+
 # Install dependencies
 npm install
 
