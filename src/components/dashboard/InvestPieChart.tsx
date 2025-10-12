@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { PortfolioAllocation } from '@/types';
@@ -11,10 +12,10 @@ interface InvestPieChartProps {
 }
 
 const COLORS = {
-  equity: '#10b981',
+  equity: '#00d9ff',
   bond: '#3b82f6',
-  cash: '#f59e0b',
-  alternative: '#8b5cf6',
+  cash: '#0ea5e9',
+  alternative: '#06b6d4',
 };
 
 export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartProps) {
@@ -30,9 +31,9 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white px-3 py-2 shadow-lg rounded-lg border border-gray-200">
-          <p className="text-sm font-semibold text-gray-900">{payload[0].payload.fullName}</p>
-          <p className="text-sm text-gray-600">{payload[0].value.toFixed(1)}%</p>
+        <div className="bg-[#0a0a0a] border border-blue-500/30 px-4 py-2 shadow-lg rounded-lg backdrop-blur-sm">
+          <p className="text-sm font-semibold text-white">{payload[0].payload.fullName}</p>
+          <p className="text-sm text-blue-400 mono-numbers">{payload[0].value.toFixed(1)}%</p>
         </div>
       );
     }
@@ -40,10 +41,10 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
   };
 
   return (
-    <Card>
+    <Card glow>
       <CardHeader>
-        <CardTitle>Investment Allocation</CardTitle>
-        <p className="text-sm text-gray-600 mt-1">
+        <CardTitle className="text-blue-400">Investment Allocation</CardTitle>
+        <p className="text-sm text-gray-400 mt-1">
           {allocations ? 'Current portfolio' : 'Recommended monthly investment'}
         </p>
       </CardHeader>
@@ -57,7 +58,7 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, value }) => `${name}: ${value.toFixed(0)}%`}
+                  label={({ name, value }: any) => `${name}: ${value.toFixed(0)}%`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
@@ -69,42 +70,62 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
                 <Tooltip content={<CustomTooltip />} />
               </PieChart>
             </ResponsiveContainer>
-            <div className="mt-4 space-y-2">
-              {allocations.map((alloc) => (
-                <div key={alloc.symbol} className="flex items-center justify-between text-sm">
+            <div className="mt-6 space-y-3">
+              {allocations.map((alloc, index) => (
+                <motion.div 
+                  key={alloc.symbol} 
+                  className="flex items-center justify-between text-sm p-3 bg-gradient-to-r from-gray-800/30 to-transparent rounded-lg border border-gray-800 hover:border-green-500/30 transition-all"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.02, x: 5 }}
+                >
                   <div className="flex items-center">
                     <div
-                      className="w-3 h-3 rounded-full mr-2"
+                      className="w-3 h-3 rounded-full mr-3 border border-white/20"
                       style={{ backgroundColor: COLORS[alloc.assetClass] }}
                     />
-                    <span className="text-gray-700 font-medium">{alloc.symbol}</span>
-                    <span className="text-gray-500 ml-2 text-xs">{alloc.assetClass}</span>
+                    <span className="text-white font-medium">{alloc.symbol}</span>
+                    <span className="text-gray-500 ml-2 text-xs uppercase">{alloc.assetClass}</span>
                   </div>
-                  <span className="font-semibold text-gray-900">
+                  <span className="font-semibold text-blue-400 mono-numbers">
                     {alloc.weightPct.toFixed(1)}%
                   </span>
-                </div>
+                </motion.div>
               ))}
             </div>
           </>
         ) : (
           <div className="text-center py-12">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-              <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <motion.div 
+              className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-2 border-blue-500/30 flex items-center justify-center"
+              animate={{ 
+                scale: [1, 1.1, 1]
+              }}
+              transition={{ 
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              <svg className="w-8 h-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
-            </div>
-            <p className="text-gray-900 font-semibold mb-1">Ready to invest?</p>
-            <p className="text-gray-600 mb-4">
-              Build your portfolio to start with ${suggestedAmount.toFixed(0)}/month
+            </motion.div>
+            <p className="text-white font-semibold mb-2">Ready to invest?</p>
+            <p className="text-gray-400 mb-6">
+              Build your portfolio to start with <span className="text-blue-400 mono-numbers font-semibold">${suggestedAmount.toFixed(0)}/month</span>
             </p>
-            <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-              Create Portfolio
-            </button>
+            <motion.button 
+              className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-semibold rounded-lg hover:from-cyan-400 hover:to-blue-500 transition-all glow-cyan"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              Create Portfolio →
+            </motion.button>
           </div>
         )}
       </CardContent>
     </Card>
   );
 }
-

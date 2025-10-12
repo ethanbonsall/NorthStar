@@ -108,6 +108,8 @@ export interface Portfolio {
   monthlyContribution: number;
   createdAt: string;
   lastRebalancedAt?: string;
+  lastModifiedAt?: string;
+  isActive: boolean;
 }
 
 export interface PortfolioAlert {

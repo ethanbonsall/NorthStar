@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Dashboard } from '@/components/dashboard/Dashboard';
+import { Header } from '@/components/layout/Header';
 import { Loading } from '@/components/ui/Loading';
 
 export default function DashboardPage() {
@@ -24,6 +25,11 @@ export default function DashboardPage() {
     return <Loading text="Redirecting to onboarding..." />;
   }
 
-  return <Dashboard />;
+  return (
+    <>
+      <Header />
+      <Dashboard />
+    </>
+  );
 }
 
