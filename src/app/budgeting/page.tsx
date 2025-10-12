@@ -1,170 +1,131 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Header } from '@/components/layout/Header';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Loading } from '@/components/ui/Loading';
+import { useBudgetData, useUpcomingEvents } from '@/hooks/useBudgeting';
+import { IncomeSection } from '@/components/budgeting/IncomeSection';
+import { AIBudgetSummary } from '@/components/budgeting/AIBudgetSummary';
+import { SpendingPieChart } from '@/components/budgeting/SpendingPieChart';
+import { BudgetBarChart } from '@/components/budgeting/BudgetBarChart';
+import { UpcomingEventsCarousel } from '@/components/budgeting/UpcomingEventsCarousel';
+import { AIBudgetOptimizer } from '@/components/budgeting/AIBudgetOptimizer';
 
 export default function BudgetingPage() {
-  const router = useRouter();
-  const { isOnboarded, isLoading, profile } = useAuth();
+  const currentPeriod = new Date().toISOString().slice(0, 7); // YYYY-MM
+  const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod);
+  const { profile } = useAuth();
 
-  useEffect(() => {
-    if (!isLoading && !isOnboarded) {
-      router.push('/onboard');
-    }
-  }, [isOnboarded, isLoading, router]);
+  const { data: budgetData, isLoading: isLoadingBudget, error: budgetError } = useBudgetData(selectedPeriod);
+  const { data: upcomingEvents, isLoading: isLoadingEvents } = useUpcomingEvents();
 
-  if (isLoading) {
-    return <Loading />;
+  if (isLoadingBudget) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading your budget...</p>
+        </div>
+      </div>
+    );
   }
 
-  if (!isOnboarded) {
-    return <Loading text="Redirecting to onboarding..." />;
+  if (budgetError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span className="text-3xl">⚠️</span>
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Unable to Load Budget</h2>
+          <p className="text-gray-600 mb-6">There was an error loading your budget data. Please try again.</p>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (
     <>
-      <Header />
+      <Header 
+        currentPage="budgeting"
+        selectedPeriod={selectedPeriod}
+        onPeriodChange={setSelectedPeriod}
+      />
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
         {/* Main Content */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Budgeting & Spending
-          </h2>
-          <p className="text-gray-600">
-            Analyze your spending, manage subscriptions, and discover savings opportunities
-          </p>
-        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {budgetData && (
+            <div className="space-y-6">
+              {/* Income Section with Summary Cards */}
+              <IncomeSection 
+                income={budgetData.monthlyIncome}
+                totalSpent={budgetData.totalSpent}
+                totalBudgeted={budgetData.totalBudgeted}
+                remainingBudget={budgetData.remainingBudget}
+              />
 
-        {/* Placeholder Content */}
-        <Card className="text-center py-16">
-          <CardContent>
-            <div className="max-w-md mx-auto">
-              {/* Icon */}
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-purple-100 flex items-center justify-center">
-                <svg
-                  className="w-10 h-10 text-purple-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+              {/* AI Budget Summary */}
+              <AIBudgetSummary />
+
+              {/* Chart and Bar Chart Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" id="budget-overview">
+                {/* Left Column - Pie Chart and Upcoming Events */}
+                <div className="lg:col-span-1 space-y-6">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
+                    <SpendingPieChart categories={budgetData.categories} />
+                  </motion.div>
+
+                  {/* Upcoming Events Below Pie Chart */}
+                  {!isLoadingEvents && upcomingEvents && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 }}
+                    >
+                      <UpcomingEventsCarousel events={upcomingEvents} />
+                    </motion.div>
+                  )}
+                </div>
+
+                {/* Right Column - Budget Progress Bars */}
+                <motion.div 
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.35 }}
+                  className="lg:col-span-2"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  <BudgetBarChart 
+                    categories={budgetData.categories} 
+                    totalIncome={budgetData.monthlyIncome}
                   />
-                </svg>
+                </motion.div>
               </div>
 
-              {/* Title */}
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                Budgeting Features Coming Soon
-              </h3>
-
-              {/* Description */}
-              <p className="text-gray-600 mb-6">
-                This section will include detailed spending analytics, subscription management,
-                cashflow tracking, and AI-powered insights to help you optimize your budget.
-              </p>
-
-              {/* Feature List */}
-              <div className="bg-gray-50 rounded-lg p-6 mb-6 text-left">
-                <h4 className="font-semibold text-gray-900 mb-3">Planned Features:</h4>
-                <ul className="space-y-2">
-                  <li className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-blue-600 mr-2 mt-0.5"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span className="text-gray-700">
-                      <strong>Spending Overview:</strong> Visual breakdown by category with trends
-                    </span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-blue-600 mr-2 mt-0.5"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span className="text-gray-700">
-                      <strong>Subscriptions Manager:</strong> Track and optimize recurring expenses
-                    </span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-blue-600 mr-2 mt-0.5"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span className="text-gray-700">
-                      <strong>Cashflow Timeline:</strong> Inflow and outflow visualization
-                    </span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-blue-600 mr-2 mt-0.5"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span className="text-gray-700">
-                      <strong>AI Insights:</strong> Personalized recommendations to save money
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Call to Action */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-900">
-                  <strong>Note for developers:</strong> This page is ready for implementation. 
-                  Reference the system design document for detailed specifications.
-                </p>
-              </div>
-
-              {/* Back Button */}
-              <div className="mt-6">
-                <Link href="/dashboard">
-                  <Button>Return to Dashboard</Button>
-                </Link>
-              </div>
+              {/* AI Budget Optimizer */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                <AIBudgetOptimizer />
+              </motion.div>
             </div>
-          </CardContent>
-        </Card>
-        </main>
+          )}
+        </div>
       </div>
     </>
   );
 }
-

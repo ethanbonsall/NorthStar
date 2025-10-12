@@ -4,12 +4,19 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 
-export function Header() {
+interface HeaderProps {
+  currentPage?: string;
+  selectedPeriod?: string;
+  onPeriodChange?: (period: string) => void;
+}
+
+export function Header({ currentPage, selectedPeriod, onPeriodChange }: HeaderProps = {}) {
   const pathname = usePathname();
-  const { resetDemo } = useAuth();
+  const { resetDemo, profile } = useAuth();
   
   const navItems = [
     { href: '/dashboard', label: 'Dashboard' },
@@ -52,6 +59,18 @@ export function Header() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
           >
+            {/* Month Selector for Budgeting Page */}
+            {currentPage === 'budgeting' && selectedPeriod && onPeriodChange && (
+              <div className="flex items-center gap-2 bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-700">
+                <Calendar className="w-4 h-4 text-gray-400" />
+                <input
+                  type="month"
+                  value={selectedPeriod}
+                  onChange={(e) => onPeriodChange(e.target.value)}
+                  className="bg-transparent text-gray-300 text-sm font-medium focus:outline-none cursor-pointer"
+                />
+              </div>
+            )}
             <Button 
               variant="outline" 
               size="sm"
@@ -60,6 +79,13 @@ export function Header() {
             >
               Reset Demo
             </Button>
+            {profile && (
+              <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center border border-cyan-500/30">
+                <span className="text-white text-sm font-semibold">
+                  {profile.age.toString().charAt(0)}
+                </span>
+              </div>
+            )}
           </motion.div>
         </div>
       </div>
