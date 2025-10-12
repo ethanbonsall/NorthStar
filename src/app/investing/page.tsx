@@ -37,8 +37,16 @@ function InvestingPageContent() {
   // Check if portfolio exists
   const { data: portfolioSummary, isLoading: portfolioLoading } = usePortfolioSummary();
   
+  interface Recommendation {
+    riskBand: string;
+    monthlyContribution: number;
+    recommended: PortfolioOption;
+    alternatives: PortfolioOption[];
+    explanation: string;
+  }
+  
   // Get personalized recommendation (includes explanation)
-  const [recommendation, setRecommendation] = React.useState<any>(null);
+  const [recommendation, setRecommendation] = React.useState<Recommendation | null>(null);
   const [loadingRecommendation, setLoadingRecommendation] = React.useState(false);
   const [recommendationError, setRecommendationError] = React.useState(false);
   const [hasAttemptedLoad, setHasAttemptedLoad] = React.useState(false);
@@ -150,7 +158,7 @@ function InvestingPageContent() {
   }, [portfolioSummary, portfolioLoading]);
 
   // Handle portfolio option selection
-  const handleOptionSelect = (option: any) => {
+  const handleOptionSelect = (option: PortfolioOption) => {
     selectOption(option);
   };
 

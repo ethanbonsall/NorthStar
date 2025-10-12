@@ -112,11 +112,11 @@ INSTRUCTIONS:
 Example tone: "Great job managing your finances! Your spending is primarily focused on..."`;
 }
 
-function generateFallbackSummary(budgetData: any): string {
+function generateFallbackSummary(budgetData: BudgetData): string {
   const { monthlyIncome, categories, totalSpent } = budgetData;
   
   // Find top spending category
-  const topCategory = categories.reduce((max: any, cat: any) => 
+  const topCategory = categories.reduce((max: BudgetCategory, cat: BudgetCategory) => 
     cat.actualSpend > max.actualSpend ? cat : max
   );
   
@@ -125,15 +125,15 @@ function generateFallbackSummary(budgetData: any): string {
   
   // Determine budget focus
   const essentialSpend = categories
-    .filter((cat: any) => cat.isEssential)
-    .reduce((sum: number, cat: any) => sum + cat.actualSpend, 0);
+    .filter((cat: BudgetCategory) => cat.isEssential)
+    .reduce((sum: number, cat: BudgetCategory) => sum + cat.actualSpend, 0);
   const essentialPercent = ((essentialSpend / totalSpent) * 100).toFixed(0);
   
   let focus = 'balanced living';
-  if (essentialPercent > 70) focus = 'essential expenses and stability';
-  else if (categories.find((cat: any) => cat.name.includes('Savings'))?.actualSpend > totalSpent * 0.25) {
+  if (Number(essentialPercent) > 70) focus = 'essential expenses and stability';
+  else if (categories.find((cat: BudgetCategory) => cat.name.includes('Savings'))?.actualSpend > totalSpent * 0.25) {
     focus = 'savings and future planning';
-  } else if (categories.find((cat: any) => cat.name.includes('Lifestyle'))?.actualSpend > totalSpent * 0.15) {
+  } else if (categories.find((cat: BudgetCategory) => cat.name.includes('Lifestyle'))?.actualSpend > totalSpent * 0.15) {
     focus = 'lifestyle and entertainment';
   }
   

@@ -7,7 +7,20 @@ import { getPortfolioOptions } from '@/lib/portfolioTemplates';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
-function determineRiskBandFromProfile(profile: any, suggestion: any): string {
+interface UserProfile {
+  age: number;
+  monthlyIncome: number;
+  incomeStability: string;
+  hasDebt: boolean;
+  dependents?: number;
+}
+
+interface UserSuggestion {
+  suggestedInvestPct: number;
+  suggestedInvestAmount: number;
+}
+
+function determineRiskBandFromProfile(profile: UserProfile, suggestion: UserSuggestion): string {
   const { age, incomeStability, hasDebt, dependents } = profile;
   const investPct = suggestion.suggestedInvestPct;
   

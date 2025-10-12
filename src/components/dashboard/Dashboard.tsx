@@ -38,11 +38,18 @@ export function Dashboard() {
         if (response.ok) {
           const { data } = await response.json();
           
+          interface BudgetCategoryData {
+            name: string;
+            actualSpend: number;
+            trend?: string;
+            transactionCount?: number;
+          }
+
           // Transform budget data to snapshot format for dashboard
           const snapshot: BudgetSnapshot = {
             period: data.period,
             totalSpend: data.totalSpent,
-            byCategory: data.categories.map((cat: any) => ({
+            byCategory: data.categories.map((cat: BudgetCategoryData) => ({
               name: cat.name,
               amount: cat.actualSpend,
               pctOfTotal: (cat.actualSpend / data.totalSpent) * 100,
@@ -102,7 +109,7 @@ export function Dashboard() {
             Welcome back! <span className="text-cyan-400">👋</span>
           </h2>
           <p className="text-gray-400">
-            Here's your financial overview for this month
+            Here&apos;s your financial overview for this month
           </p>
         </motion.div>
 
@@ -141,7 +148,7 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-300 mb-4">
-                You're targeting <span className="font-semibold text-cyan-400 mono-numbers">${suggestion.suggestedBudgetAmount.toFixed(0)}</span> across{' '}
+                You&apos;re targeting <span className="font-semibold text-cyan-400 mono-numbers">${suggestion.suggestedBudgetAmount.toFixed(0)}</span> across{' '}
                 {budgetSnapshot?.byCategory.length || 0} categories this month.
               </p>
               {budgetSnapshot && budgetSnapshot.byCategory.length > 0 && (
@@ -185,7 +192,7 @@ export function Dashboard() {
                   </p>
                   <div className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/30 rounded-lg p-3 mb-4">
                     <p className="text-sm text-blue-300">
-                      ✓ You're on track with your investment goals. Keep it up!
+                      ✓ You&apos;re on track with your investment goals. Keep it up!
                     </p>
                   </div>
                   <Link href="/investing">

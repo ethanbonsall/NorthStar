@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { PortfolioOption, PortfolioAllocation } from '@/types/investing';
-import { ArrowLeft, AlertCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, AlertCircle, RefreshCw, Info, CheckCircle } from 'lucide-react';
 import { validateAllocation, calculateExpectedReturn, calculateVolatility, formatCurrency } from '@/lib/investing';
 
 interface PortfolioBuilderProps {
@@ -95,6 +95,43 @@ export function PortfolioBuilder({
                   </Button>
                 )}
               </div>
+
+              {/* Warning/Info Banner */}
+              <motion.div 
+                className={`mb-6 p-4 rounded-lg border ${
+                  hasModified 
+                    ? 'bg-yellow-500/10 border-yellow-500/30' 
+                    : 'bg-cyan-500/10 border-cyan-500/30'
+                }`}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <div className="flex items-start gap-3">
+                  {hasModified ? (
+                    <AlertCircle className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <CheckCircle className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                  )}
+                  <div className="flex-1">
+                    {hasModified ? (
+                      <>
+                        <p className="text-sm font-semibold text-yellow-300 mb-1">Custom Allocation Active</p>
+                        <p className="text-sm text-yellow-200/80">
+                          You've modified the suggested allocations. Make sure your changes align with your risk tolerance and investment goals.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm font-semibold text-cyan-300 mb-1">Expert-Optimized Portfolio</p>
+                        <p className="text-sm text-cyan-200/80">
+                          These allocations are carefully balanced for your risk profile. 
+                          <strong className="text-cyan-300"> Only adjust if you know what you're doing.</strong> Otherwise, continue with our recommendations.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
 
               <div className="space-y-6">
                 {allocations.map((alloc, index) => (
@@ -283,8 +320,15 @@ export function PortfolioBuilder({
                 size="lg"
                 glow
               >
-                Confirm & Create Portfolio
+                {hasModified 
+                  ? 'Confirm Custom Portfolio' 
+                  : 'Continue with Our Recommendations'}
               </Button>
+              {!hasModified && (
+                <p className="text-xs text-center text-gray-500 mt-2">
+                  Using expert-optimized allocations
+                </p>
+              )}
             </Card>
           </div>
         </div>

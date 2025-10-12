@@ -12,11 +12,20 @@ interface AIBudgetOptimizerProps {
 
 type Priority = 'balanced' | 'saving' | 'investing' | 'entertainment' | 'custom';
 
+interface OptimizationResult {
+  changes: BudgetChange[];
+  summary: string;
+  explanation: string;
+  aiModel?: string;
+  generatedAt?: string;
+  usedAI?: boolean;
+}
+
 export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps) {
   const [selectedPriority, setSelectedPriority] = useState<Priority>('balanced');
   const [customPriority, setCustomPriority] = useState('');
   const [showResults, setShowResults] = useState(false);
-  const [optimizationResult, setOptimizationResult] = useState<any>(null);
+  const [optimizationResult, setOptimizationResult] = useState<OptimizationResult | null>(null);
   const [lastOptimizedPriority, setLastOptimizedPriority] = useState<string>('');
   const [displayedExplanation, setDisplayedExplanation] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -156,7 +165,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
       if (selectedPriority === 'balanced') {
         setHasUsedBalancedBefore(true);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('AI Optimization failed:', error);
       console.error('Full error details:', JSON.stringify(error, null, 2));
       

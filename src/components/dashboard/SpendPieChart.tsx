@@ -27,7 +27,16 @@ export function SpendPieChart({ categories }: SpendPieChartProps) {
     pct: cat.pctOfTotal,
   }));
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  interface TooltipProps {
+    active?: boolean;
+    payload?: Array<{
+      name: string;
+      value: number;
+      payload: { pct: number };
+    }>;
+  }
+
+  const CustomTooltip = ({ active, payload }: TooltipProps) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-[#0a0a0a] border border-cyan-500/30 px-4 py-2 shadow-lg rounded-lg backdrop-blur-sm">

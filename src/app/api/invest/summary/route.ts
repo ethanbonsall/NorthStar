@@ -4,14 +4,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/lib/mockStore';
 import { PortfolioSummary, Holding, PortfolioAlert } from '@/types/investing';
 
+interface Allocation {
+  symbol: string;
+  name: string;
+  assetClass: string;
+  weightPct: number;
+  rationale?: string;
+}
+
+interface Portfolio {
+  allocations: Allocation[];
+}
+
 /**
  * Generate mock holdings from portfolio allocations
  */
-function generateMockHoldings(portfolio: any): Holding[] {
+function generateMockHoldings(portfolio: Portfolio): Holding[] {
   const baseValue = 15000; // Mock portfolio value
   
-  return portfolio.allocations.map((alloc: any) => {
-    const targetValue = (baseValue * alloc.weightPct) / 100;
+  return portfolio.allocations.map((alloc: Allocation) => {
     // Add some random drift
     const drift = (Math.random() - 0.5) * 6; // +/- 3%
     const currentWeightPct = alloc.weightPct + drift;
@@ -102,7 +113,7 @@ export async function GET(request: NextRequest) {
       portfolio: {
         ...session.portfolio,
         isActive: true,
-      } as any,
+      },
       holdings,
       totalValue: Math.round(totalValue),
       totalCostBasis: Math.round(totalCostBasis),

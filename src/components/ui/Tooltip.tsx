@@ -117,7 +117,7 @@ export function Tooltip({ children, content, className = '' }: TooltipProps) {
             </motion.div>
           )}
         </AnimatePresence>,
-        typeof window !== 'undefined' ? document.body : (globalThis as any).document?.body || ({} as any)
+        typeof window !== 'undefined' ? document.body : (globalThis as typeof globalThis & { document?: { body?: HTMLElement } }).document?.body || document.createElement('div')
       )}
     </div>
   );
