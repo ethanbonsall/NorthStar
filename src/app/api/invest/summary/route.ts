@@ -1,9 +1,10 @@
-// Portfolio summary API
+// src/app/api/invest/summary/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/lib/mockStore';
-import { PortfolioSummary, Holding, PortfolioAlert } from '@/types/investing';
+import { PortfolioSummary, Holding, PortfolioAlert, Portfolio, RiskBand } from '@/types/investing';
 
+// Ensure Allocation is consistent with the rest of your app
 interface Allocation {
   symbol: string;
   name: string;
@@ -12,17 +13,13 @@ interface Allocation {
   rationale?: string;
 }
 
-interface Portfolio {
-  allocations: Allocation[];
-}
-
 /**
  * Generate mock holdings from portfolio allocations
  */
 function generateMockHoldings(portfolio: Portfolio): Holding[] {
   const baseValue = 15000; // Mock portfolio value
   
-  return portfolio.allocations.map((alloc: Allocation) => {
+  return portfolio.allocations.map((alloc) => {
     // Add some random drift
     const drift = (Math.random() - 0.5) * 6; // +/- 3%
     const currentWeightPct = alloc.weightPct + drift;
@@ -51,7 +48,7 @@ function generateMockHoldings(portfolio: Portfolio): Holding[] {
 function generateAlerts(holdings: Holding[]): PortfolioAlert[] {
   const alerts: PortfolioAlert[] = [];
   
-  holdings.forEach(holding => {
+  holdings.forEach((holding) => {
     if (Math.abs(holding.drift) > 3) {
       alerts.push({
         id: `alert_${holding.symbol}`,
@@ -95,8 +92,11 @@ export async function GET(request: NextRequest) {
       );
     }
     
+    // ✅ Ensure riskBand is a valid RiskBand type
+    const riskBand = (session.portfolio.riskBand ?? 'Moderate') as RiskBand;
+    
     // Generate mock holdings and performance
-    const holdings = generateMockHoldings(session.portfolio);
+    const holdings = generateMockHoldings(session.portfolio as Portfolio);
     const totalValue = holdings.reduce((sum, h) => sum + h.currentValue, 0);
     const totalCostBasis = holdings.reduce((sum, h) => sum + h.costBasis, 0);
     const totalReturn = totalValue - totalCostBasis;
@@ -112,6 +112,7 @@ export async function GET(request: NextRequest) {
     const summary: PortfolioSummary = {
       portfolio: {
         ...session.portfolio,
+        riskBand, // ✅ now strongly typed
         isActive: true,
       },
       holdings,
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
         allTimeReturn: Math.round(totalReturn),
         allTimeReturnPct: Math.round(totalReturnPct * 10) / 10
       },
-      rebalanceNeeded: alerts.some(a => a.type === 'rebalance'),
+      rebalanceNeeded: alerts.some((a) => a.type === 'rebalance'),
       lastUpdated: new Date().toISOString()
     };
     
