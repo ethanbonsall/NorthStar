@@ -14,7 +14,12 @@ type Priority = 'balanced' | 'saving' | 'investing' | 'entertainment' | 'custom'
 
 interface OptimizationResult {
   changes: BudgetChange[];
-  summary: string;
+  summary: {
+    totalSavings: number;
+    savingsRate: number;
+    riskReduction: number;
+    rationale: string;
+  };
   explanation: string;
   aiModel?: string;
   generatedAt?: string;
