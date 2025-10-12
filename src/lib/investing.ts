@@ -264,10 +264,10 @@ export function generateRiskRationale(
  */
 export function getAssetClassColor(assetClass: string): string {
   const colors: Record<string, string> = {
-    equity: '#3B82F6',    // Blue
-    bond: '#10B981',      // Green
-    cash: '#F59E0B',      // Amber
-    alternative: '#8B5CF6' // Purple
+    equity: '#10b981',    // Green - for growth/stocks
+    bond: '#3b82f6',      // Blue - for stable/bonds
+    cash: '#eab308',      // Yellow/Gold - for cash/liquidity
+    alternative: '#a855f7' // Purple - for alternative investments
   };
   return colors[assetClass] || '#6B7280';
 }

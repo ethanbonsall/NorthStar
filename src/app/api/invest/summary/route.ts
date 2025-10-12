@@ -1,79 +1,6 @@
-// Portfolio summary API
-
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/lib/mockStore';
-import { PortfolioSummary, Holding, PortfolioAlert, Portfolio as InvestingPortfolio } from '@/types/investing';
-
-interface Allocation {
-  symbol: string;
-  name: string;
-  assetClass: string;
-  weightPct: number;
-  rationale?: string;
-}
-
-interface Portfolio {
-  allocations: Allocation[];
-}
-
-/**
- * Generate mock holdings from portfolio allocations
- */
-function generateMockHoldings(portfolio: Portfolio): Holding[] {
-  const baseValue = 15000; // Mock portfolio value
-  
-  return portfolio.allocations.map((alloc: Allocation) => {
-    // Add some random drift
-    const drift = (Math.random() - 0.5) * 6; // +/- 3%
-    const currentWeightPct = alloc.weightPct + drift;
-    const currentValue = (baseValue * currentWeightPct) / 100;
-    
-    return {
-      symbol: alloc.symbol,
-      name: alloc.name,
-      assetClass: alloc.assetClass,
-      rationale: alloc.rationale || '',
-      shares: alloc.assetClass === 'cash' ? currentValue : currentValue / 100,
-      costBasis: currentValue * 0.95,
-      currentValue,
-      currentWeightPct: Math.round(currentWeightPct * 10) / 10,
-      targetWeightPct: alloc.weightPct,
-      drift: Math.round(drift * 10) / 10,
-      dayChange: (Math.random() - 0.5) * 2, // +/- 1%
-      totalReturn: currentValue * 0.05
-    };
-  });
-}
-
-/**
- * Generate rebalance alerts
- */
-function generateAlerts(holdings: Holding[]): PortfolioAlert[] {
-  const alerts: PortfolioAlert[] = [];
-  
-  holdings.forEach(holding => {
-    if (Math.abs(holding.drift) > 3) {
-      alerts.push({
-        id: `alert_${holding.symbol}`,
-        type: 'rebalance',
-        severity: Math.abs(holding.drift) > 5 ? 'high' : 'medium',
-        message: `${holding.symbol} is ${Math.abs(holding.drift).toFixed(1)}% ${
-          holding.drift > 0 ? 'overweight' : 'underweight'
-        }. Consider rebalancing.`,
-        details: `Target: ${holding.targetWeightPct}%, Current: ${holding.currentWeightPct}%`,
-        actionable: true,
-        action: {
-          label: 'View Rebalance Plan',
-          handler: 'rebalance'
-        },
-        dismissible: true,
-        createdAt: new Date().toISOString()
-      });
-    }
-  });
-  
-  return alerts;
-}
+import { Portfolio, PortfolioAllocation, PortfolioSummary, Holding, PortfolioAlert } from '@/types/investing';
 
 export async function GET(request: NextRequest) {
   try {
@@ -87,66 +14,147 @@ export async function GET(request: NextRequest) {
     }
     
     const session = mockStore.getSession(sessionKey);
+    const portfolio = session?.portfolio;
     
-    if (!session.portfolio) {
+    console.log('Portfolio Summary - Session:', { 
+      hasSession: !!session, 
+      hasPortfolio: !!portfolio,
+      portfolioName: portfolio?.name,
+      allocationsCount: portfolio?.allocations?.length 
+    });
+    
+    if (!portfolio) {
+      console.log('Portfolio Summary - No portfolio found in session');
       return NextResponse.json(
-        { error: { code: 'NOT_FOUND', message: 'No portfolio found' } },
+        { error: { code: 'NO_PORTFOLIO', message: 'No portfolio found' } },
         { status: 404 }
       );
     }
     
-    // Generate mock holdings and performance
-    const holdings = generateMockHoldings(session.portfolio);
-    const totalValue = holdings.reduce((sum, h) => sum + h.currentValue, 0);
-    const totalCostBasis = holdings.reduce((sum, h) => sum + h.costBasis, 0);
-    const totalReturn = totalValue - totalCostBasis;
-    const totalReturnPct = (totalReturn / totalCostBasis) * 100;
-    
-    // Generate alerts
-    const alerts = generateAlerts(holdings);
-    
-    // Mock performance data
-    const dayChange = (Math.random() - 0.4) * 200; // Slight upward bias
-    const monthChange = (Math.random() - 0.3) * 800;
-    
-    const summary: PortfolioSummary = {
-      portfolio: {
-        ...session.portfolio,
-        isActive: true,
-      } as InvestingPortfolio,
-      holdings,
-      totalValue: Math.round(totalValue),
-      totalCostBasis: Math.round(totalCostBasis),
-      totalReturn: Math.round(totalReturn),
-      totalReturnPct: Math.round(totalReturnPct * 10) / 10,
-      alerts,
-      performance: {
-        dayChange: Math.round(dayChange),
-        dayChangePct: Math.round((dayChange / totalValue) * 1000) / 10,
-        monthChange: Math.round(monthChange),
-        monthChangePct: Math.round((monthChange / totalValue) * 1000) / 10,
-        yearChange: Math.round(totalValue * 0.075),
-        yearChangePct: 7.5,
-        allTimeReturn: Math.round(totalReturn),
-        allTimeReturnPct: Math.round(totalReturnPct * 10) / 10
-      },
-      rebalanceNeeded: alerts.some(a => a.type === 'rebalance'),
-      lastUpdated: new Date().toISOString()
-    };
+    // Build complete portfolio summary with holdings and performance data
+    const portfolioSummary = buildPortfolioSummary(portfolio);
     
     return NextResponse.json({
-      data: summary,
+      data: portfolioSummary,
       meta: {
-        lastUpdated: new Date().toISOString(),
-        marketStatus: 'closed'
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
     
   } catch (error) {
-    console.error('Portfolio summary error:', error);
+    console.error('Error fetching portfolio summary:', error);
     return NextResponse.json(
       { error: { code: 'INTERNAL_ERROR', message: 'Failed to fetch portfolio summary' } },
       { status: 500 }
     );
   }
+}
+
+function buildPortfolioSummary(portfolio: any): PortfolioSummary {
+  // Calculate holdings from allocations with mock current values
+  const holdings: Holding[] = portfolio.allocations.map((alloc: PortfolioAllocation) => {
+    // Mock calculation: assume some initial investment and growth
+    const monthsActive = Math.max(1, Math.floor(
+      (Date.now() - new Date(portfolio.createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30)
+    ));
+    
+    // Simulate market performance (small random variation per asset)
+    const marketVariation = 1 + (Math.random() * 0.04 - 0.02); // -2% to +2%
+    const baseValue = portfolio.monthlyContribution * monthsActive * (alloc.weightPct / 100);
+    const currentValue = baseValue * marketVariation;
+    const totalReturn = currentValue - baseValue;
+    
+    // Current weight might drift slightly from target
+    const drift = (Math.random() - 0.5) * 4; // -2% to +2% drift
+    const currentWeightPct = Math.max(0, alloc.weightPct + drift);
+    
+    // Mock day change for this holding
+    const dayChange = currentValue * (Math.random() * 0.02 - 0.01); // -1% to +1%
+    
+    return {
+      symbol: alloc.symbol,
+      name: alloc.name,
+      assetClass: alloc.assetClass,
+      shares: 0, // Not tracking individual shares in demo
+      costBasis: baseValue,
+      currentValue,
+      targetWeightPct: alloc.weightPct,
+      currentWeightPct,
+      drift,
+      rationale: alloc.rationale,
+      dayChange,
+      totalReturn,
+    };
+  });
+  
+  // Normalize weights to sum to exactly 100%
+  const totalWeight = holdings.reduce((sum, h) => sum + h.currentWeightPct, 0);
+  holdings.forEach(h => {
+    h.currentWeightPct = (h.currentWeightPct / totalWeight) * 100;
+  });
+  
+  const totalValue = holdings.reduce((sum, h) => sum + h.currentValue, 0);
+  const totalCostBasis = holdings.reduce((sum, h) => sum + h.costBasis, 0);
+  const totalReturn = totalValue - totalCostBasis;
+  const totalReturnPct = totalCostBasis > 0 ? (totalReturn / totalCostBasis) * 100 : 0;
+  
+  // Calculate performance metrics
+  const monthsActive = Math.max(1, Math.floor(
+    (Date.now() - new Date(portfolio.createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30)
+  ));
+  
+  const daysActive = Math.max(1, Math.floor(
+    (Date.now() - new Date(portfolio.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+  ));
+  
+  // Mock performance - varies slightly (realistic ranges)
+  const dayChange = totalValue * (Math.random() * 0.02 - 0.01); // -1% to +1%
+  const monthChange = totalValue * (Math.random() * 0.06 - 0.03); // -3% to +3%
+  const yearChange = totalValue * (Math.random() * 0.2 - 0.1); // -10% to +10%
+  
+  // Check if rebalancing is needed
+  const rebalanceNeeded = holdings.some(h => Math.abs(h.drift) > 5);
+  
+  // Generate alerts if needed
+  const alerts: PortfolioAlert[] = [];
+  
+  if (rebalanceNeeded) {
+    const driftedHoldings = holdings.filter(h => Math.abs(h.drift) > 5);
+    alerts.push({
+      id: 'alert_rebalance',
+      type: 'rebalance',
+      severity: 'medium',
+      message: 'Portfolio Rebalancing Recommended',
+      details: `${driftedHoldings.length} holding(s) have drifted more than 5% from target allocation.`,
+      actionable: true,
+      action: {
+        label: 'Rebalance Now',
+        handler: 'rebalance'
+      },
+      dismissible: true,
+      createdAt: new Date().toISOString(),
+    });
+  }
+  
+  return {
+    portfolio,
+    holdings,
+    totalValue,
+    totalCostBasis,
+    totalReturn,
+    totalReturnPct,
+    alerts,
+    performance: {
+      dayChange,
+      dayChangePct: (dayChange / totalValue) * 100,
+      monthChange,
+      monthChangePct: (monthChange / totalValue) * 100,
+      yearChange,
+      yearChangePct: (yearChange / totalValue) * 100,
+      allTimeReturn: totalReturn,
+      allTimeReturnPct: totalReturnPct,
+    },
+    rebalanceNeeded,
+    lastUpdated: new Date().toISOString(),
+  };
 }

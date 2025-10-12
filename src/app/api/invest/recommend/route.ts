@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     
     // Generate personalized explanation with Gemini
     try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+      const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
       
       const prompt = `You are a friendly financial advisor helping someone understand why a portfolio is right for them.
 

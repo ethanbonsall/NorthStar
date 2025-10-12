@@ -14,7 +14,12 @@ type Priority = 'balanced' | 'saving' | 'investing' | 'entertainment' | 'custom'
 
 interface OptimizationResult {
   changes: BudgetChange[];
-  summary: string;
+  summary: {
+    totalSavings: number;
+    savingsRate: number;
+    riskReduction: number;
+    rationale: string;
+  };
   explanation: string;
   aiModel?: string;
   generatedAt?: string;
@@ -110,7 +115,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
 
   // Typing animation effect for explanation
   useEffect(() => {
-    if (optimizationResult?.explanation && !isTyping) {
+    if (optimizationResult?.explanation) {
       setIsTyping(true);
       setDisplayedExplanation('');
       
@@ -129,7 +134,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
 
       return () => clearInterval(typingInterval);
     }
-  }, [optimizationResult?.explanation, isTyping]);
+  }, [optimizationResult?.explanation]);
 
   const handleOptimize = async () => {
     try {
@@ -165,7 +170,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
       if (selectedPriority === 'balanced') {
         setHasUsedBalancedBefore(true);
       }
-    } catch (error: unknown) {
+    } catch (error: any) {
       console.error('AI Optimization failed:', error);
       console.error('Full error details:', JSON.stringify(error, null, 2));
       
@@ -351,7 +356,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
             </div>
           )}
         </div>
-      ) : (
+      ) : optimizationResult ? (
         <div className="relative z-10">
           {/* Results */}
           <div className="space-y-6">
@@ -451,7 +456,7 @@ export function AIBudgetOptimizer({ isDisabled = false }: AIBudgetOptimizerProps
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

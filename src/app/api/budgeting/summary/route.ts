@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBudgetData } from '@/lib/store/budgetStore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { BudgetState, BudgetCategory } from '@/types';
 
 const apiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 const genAI = new GoogleGenerativeAI(apiKey || '');
@@ -112,7 +113,7 @@ INSTRUCTIONS:
 Example tone: "Great job managing your finances! Your spending is primarily focused on..."`;
 }
 
-function generateFallbackSummary(budgetData: BudgetData): string {
+function generateFallbackSummary(budgetData: BudgetState): string {
   const { monthlyIncome, categories, totalSpent } = budgetData;
   
   // Find top spending category
@@ -130,11 +131,17 @@ function generateFallbackSummary(budgetData: BudgetData): string {
   const essentialPercent = ((essentialSpend / totalSpent) * 100).toFixed(0);
   
   let focus = 'balanced living';
-  if (Number(essentialPercent) > 70) focus = 'essential expenses and stability';
-  else if (categories.find((cat: BudgetCategory) => cat.name.includes('Savings'))?.actualSpend > totalSpent * 0.25) {
-    focus = 'savings and future planning';
-  } else if (categories.find((cat: BudgetCategory) => cat.name.includes('Lifestyle'))?.actualSpend > totalSpent * 0.15) {
-    focus = 'lifestyle and entertainment';
+  if (Number(essentialPercent) > 70) {
+    focus = 'essential expenses and stability';
+  } else {
+    const savingsCategory = categories.find((cat: BudgetCategory) => cat.name.includes('Savings'));
+    const lifestyleCategory = categories.find((cat: BudgetCategory) => cat.name.includes('Lifestyle'));
+    
+    if (savingsCategory && savingsCategory.actualSpend > totalSpent * 0.25) {
+      focus = 'savings and future planning';
+    } else if (lifestyleCategory && lifestyleCategory.actualSpend > totalSpent * 0.15) {
+      focus = 'lifestyle and entertainment';
+    }
   }
   
   return `Hello! Your budget looks healthy with a ${savingsRate}% savings rate this month. Your spending is primarily focused on ${topCategory.name.toLowerCase()}, which accounts for ${topCategoryPercent}% of your total expenses at $${topCategory.actualSpend.toFixed(2)}. Overall, your financial priorities lean toward ${focus}. You're managing your income of $${monthlyIncome.toFixed(2)} well, keeping expenses in check while maintaining your lifestyle goals. Keep up the great work!`;

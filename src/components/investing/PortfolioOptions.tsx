@@ -45,10 +45,10 @@ function PortfolioOptionCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
-      <Card className={`${isRecommended ? 'pt-10 px-6 pb-6' : 'p-6'} relative h-full ${isRecommended ? 'border-2 border-cyan-500 glow-cyan' : ''}`} glow={isRecommended}>
+      <Card className={`p-6 relative h-full ${isRecommended ? 'border-2 border-cyan-500 glow-cyan' : ''}`} glow={isRecommended}>
         {isRecommended && (
           <motion.div 
-            className="absolute -top-3 left-1/2 transform -translate-x-1/2"
+            className="absolute -top-7 left-1/2 transform -translate-x-1/2"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: "spring" }}
@@ -60,7 +60,7 @@ function PortfolioOptionCard({
           </motion.div>
         )}
 
-        <div className="mb-4">
+        <div className={`mb-4 ${isRecommended ? 'mt-6' : ''}`}>
           <h3 className="text-3xl font-bold text-white mb-2">{option.name}</h3>
           <p className="text-base text-gray-400">{option.description}</p>
         </div>

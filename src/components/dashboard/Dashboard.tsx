@@ -12,11 +12,15 @@ import { BankConnectFlow } from './BankConnectFlow';
 import { BudgetStatusAlert } from './BudgetStatusAlert';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { usePortfolioSummary } from '@/hooks/useInvesting';
 
 export function Dashboard() {
   const { profile, suggestion, isBankConnected, connectBank, sessionKey } = useAuth();
   const [budgetSnapshot, setBudgetSnapshot] = useState<BudgetSnapshot | null>(null);
-  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [loading, setLoading] = useState(true);
+  
+  // Fetch portfolio data
+  const { data: portfolioSummary } = usePortfolioSummary();
 
   useEffect(() => {
     // Load real budget data from API
@@ -139,8 +143,9 @@ export function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <SpendPieChart categories={budgetSnapshot?.byCategory || []} />
           <InvestPieChart
-            allocations={portfolio?.allocations || null}
+            allocations={portfolioSummary?.portfolio?.allocations || null}
             suggestedAmount={suggestion.suggestedInvestAmount}
+            monthlyContribution={portfolioSummary?.portfolio?.monthlyContribution}
           />
         </div>
 
@@ -188,12 +193,12 @@ export function Dashboard() {
               <CardTitle className="text-blue-400">Investment Status</CardTitle>
             </CardHeader>
             <CardContent>
-              {portfolio ? (
+              {portfolioSummary?.portfolio ? (
                 <>
                   <p className="text-gray-300 mb-4">
-                    Your <span className="font-semibold text-white">{portfolio.riskBand}</span> portfolio is set up with{' '}
-                    {portfolio.allocations.length} holdings and a monthly contribution of{' '}
-                    <span className="font-semibold text-blue-400 mono-numbers">${portfolio.monthlyContribution.toFixed(0)}</span>.
+                    Your <span className="font-semibold text-white">{portfolioSummary.portfolio.riskBand}</span> portfolio is set up with{' '}
+                    {portfolioSummary.portfolio.allocations.length} holdings and a monthly contribution of{' '}
+                    <span className="font-semibold text-blue-400 mono-numbers">${portfolioSummary.portfolio.monthlyContribution.toFixed(0)}</span>.
                   </p>
                   <div className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/30 rounded-lg p-3 mb-4">
                     <p className="text-sm text-blue-300">

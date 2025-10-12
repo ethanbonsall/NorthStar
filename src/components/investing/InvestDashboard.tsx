@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -8,6 +8,11 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { PortfolioSummary } from '@/types/investing';
 import { TrendingUp, TrendingDown, AlertCircle, MoreVertical, Edit, Info } from 'lucide-react';
 import { formatCurrency, formatPercentage, getAssetClassColor } from '@/lib/investing';
+import { PerformanceChart } from './PerformanceChart';
+import { AIPortfolioAllocator } from './AIPortfolioAllocator';
+import { AIInvestmentSummary } from './AIInvestmentSummary';
+import { useAuth } from '@/context/AuthContext';
+import { useUpdatePortfolioAllocations } from '@/hooks/useInvesting';
 
 interface InvestDashboardProps {
   summary: PortfolioSummary;
@@ -28,6 +33,7 @@ function KPICard({
   changePct?: number; 
 }) {
   const isPositive = (change || 0) >= 0;
+  const hasChange = change !== undefined && changePct !== undefined && (Math.abs(change) > 0.01 || Math.abs(changePct) > 0.01);
   
   return (
     <motion.div
@@ -38,10 +44,14 @@ function KPICard({
       <Card className="p-6 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5 border-cyan-500/20 glow-cyan">
         <div className="text-sm text-gray-400 mb-2">{label}</div>
         <div className="text-3xl font-bold text-white mb-2">{value}</div>
-        {change !== undefined && changePct !== undefined && (
+        {hasChange ? (
           <div className={`text-sm flex items-center gap-1 ${isPositive ? 'text-cyan-400' : 'text-red-400'}`}>
             {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-            {formatCurrency(Math.abs(change))} ({formatPercentage(changePct, 2)})
+            {formatCurrency(Math.abs(change!))} ({formatPercentage(changePct!, 2)})
+          </div>
+        ) : (
+          <div className="text-sm text-gray-500">
+            No change yet
           </div>
         )}
       </Card>
@@ -55,7 +65,20 @@ export function InvestDashboard({
   onRebalance, 
   onChatOpen 
 }: InvestDashboardProps) {
+  const { profile, suggestion } = useAuth();
   const { portfolio, holdings, performance, alerts, totalValue } = summary;
+  const updateAllocations = useUpdatePortfolioAllocations();
+  const [showAllocator, setShowAllocator] = useState(false);
+
+  const handleApplyAllocations = async (newAllocations: any[]) => {
+    try {
+      await updateAllocations.mutateAsync(newAllocations);
+      setShowAllocator(false);
+    } catch (error) {
+      console.error('Failed to update allocations:', error);
+      throw error;
+    }
+  };
 
   // Calculate asset class totals for visual
   const assetClassTotals = holdings.reduce((acc, holding) => {
@@ -108,6 +131,30 @@ export function InvestDashboard({
               <MoreVertical className="w-5 h-5" />
             </Button>
           </div>
+        </motion.div>
+
+        {/* AI Investment Summary */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-8"
+        >
+          <AIInvestmentSummary />
+        </motion.div>
+
+        {/* Performance Chart */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-8"
+        >
+          <PerformanceChart
+            currentValue={totalValue}
+            monthlyContribution={portfolio.monthlyContribution}
+            createdAt={portfolio.createdAt}
+          />
         </motion.div>
 
         {/* KPI Cards */}
@@ -185,12 +232,11 @@ export function InvestDashboard({
                 <div className="h-12 flex rounded-lg overflow-hidden shadow-lg">
                   {holdings.map((holding, index) => (
                     <motion.div
-                      key={index}
+                      key={holding.symbol}
                       style={{
-                        width: `${holding.currentWeightPct}%`,
                         backgroundColor: getAssetClassColor(holding.assetClass)
                       }}
-                      title={`${holding.symbol}: ${holding.currentWeightPct}%`}
+                      title={`${holding.symbol}: ${holding.currentWeightPct.toFixed(1)}%`}
                       className="relative group"
                       initial={{ width: 0 }}
                       animate={{ width: `${holding.currentWeightPct}%` }}
@@ -280,12 +326,12 @@ export function InvestDashboard({
                             </Tooltip>
                           </div>
                         </td>
-                        <td className="py-4 text-right text-base text-gray-300">{holding.targetWeightPct}%</td>
+                        <td className="py-4 text-right text-base text-gray-300">{holding.targetWeightPct.toFixed(0)}%</td>
                         <td className="py-4 text-right">
                           <div className={`font-semibold text-base ${
                             Math.abs(holding.drift) > 3 ? 'text-amber-400' : 'text-cyan-300'
                           }`}>
-                            {holding.currentWeightPct}%
+                            {holding.currentWeightPct.toFixed(0)}%
                           </div>
                           {Math.abs(holding.drift) > 1 && (
                             <div className={`text-sm ${
@@ -315,65 +361,106 @@ export function InvestDashboard({
           </motion.div>
         </div>
 
-        {/* Performance Insights */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <Card className="mt-8 p-6 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5 border-cyan-500/20">
-            <h2 className="text-xl font-semibold mb-4 text-cyan-400">Performance Insights</h2>
-            
-            <div className="space-y-3">
-              <motion.div 
-                className="flex items-start gap-2"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 }}
-              >
-                <span className="text-cyan-400 text-lg">✓</span>
-                <p className="text-gray-300">
-                  Your portfolio is tracking well with expected returns. Up {formatPercentage(performance.monthChangePct)} this month.
-                </p>
-              </motion.div>
+        {/* AI Tools Section */}
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Performance Insights */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card className="p-6 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5 border-cyan-500/20">
+              <h2 className="text-xl font-semibold mb-4 text-cyan-400">Performance Insights</h2>
               
-              {summary.rebalanceNeeded && (
+              <div className="space-y-3">
                 <motion.div 
                   className="flex items-start gap-2"
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 }}
+                  transition={{ delay: 0.5 }}
                 >
-                  <span className="text-amber-400 text-lg">•</span>
+                  <span className="text-cyan-400 text-lg">✓</span>
                   <p className="text-gray-300">
-                    Some holdings have drifted from target allocations. Consider rebalancing to maintain your risk profile.
+                    {Math.abs(performance.monthChangePct) < 0.01 ? (
+                      `Your portfolio has been created successfully! Start your journey with ${formatCurrency(portfolio.monthlyContribution)}/month to build wealth.`
+                    ) : (
+                      `Your portfolio is tracking well with expected returns. ${performance.monthChangePct >= 0 ? 'Up' : 'Down'} ${formatPercentage(Math.abs(performance.monthChangePct))} this month.`
+                    )}
                   </p>
                 </motion.div>
-              )}
-              
-              <motion.div 
-                className="flex items-start gap-2"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.7 }}
-              >
-                <span className="text-blue-400 text-lg">•</span>
-                <p className="text-gray-300">
-                  Continue your monthly contribution of {formatCurrency(portfolio.monthlyContribution)} to stay on track.
-                </p>
-              </motion.div>
-            </div>
+                
+                {summary.rebalanceNeeded && (
+                  <motion.div 
+                    className="flex items-start gap-2"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.6 }}
+                  >
+                    <span className="text-amber-400 text-lg">•</span>
+                    <p className="text-gray-300">
+                      Some holdings have drifted from target allocations. Consider rebalancing to maintain your risk profile.
+                    </p>
+                  </motion.div>
+                )}
+                
+                <motion.div 
+                  className="flex items-start gap-2"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.7 }}
+                >
+                  <span className="text-blue-400 text-lg">•</span>
+                  <p className="text-gray-300">
+                    Continue your monthly contribution of {formatCurrency(portfolio.monthlyContribution)} to stay on track.
+                  </p>
+                </motion.div>
+              </div>
 
-            <div className="flex gap-3 mt-6">
-              {summary.rebalanceNeeded && (
-                <Button onClick={onRebalance} glow>Rebalance Now</Button>
-              )}
-              <Button variant="outline" onClick={onChatOpen}>
-                Ask AI Copilot
-              </Button>
-            </div>
-          </Card>
-        </motion.div>
+              <div className="flex gap-3 mt-6">
+                {summary.rebalanceNeeded && (
+                  <Button onClick={onRebalance} glow>Rebalance Now</Button>
+                )}
+                <Button variant="outline" onClick={onChatOpen}>
+                  Ask AI Copilot
+                </Button>
+              </div>
+            </Card>
+          </motion.div>
+
+          {/* AI Portfolio Allocator */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+          >
+            {!showAllocator ? (
+              <div onClick={() => setShowAllocator(true)}>
+                <Card className="p-6 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 border-blue-500/20 cursor-pointer hover:border-blue-400/40 transition-all">
+                  <h2 className="text-xl font-semibold mb-4 text-blue-400">AI Portfolio Allocator</h2>
+                  <p className="text-gray-300 mb-6">
+                    Let AI help you adjust your portfolio allocations based on your investment goals. Tell us what you want to invest in, and we'll create a personalized allocation strategy.
+                  </p>
+                  <Button glow className="w-full">
+                    Open AI Allocator
+                  </Button>
+                </Card>
+              </div>
+            ) : (
+              <div>
+                <button
+                  onClick={() => setShowAllocator(false)}
+                  className="mb-2 text-sm text-gray-400 hover:text-gray-300 transition-colors"
+                >
+                  ← Back to insights
+                </button>
+                <AIPortfolioAllocator
+                  currentAllocations={portfolio.allocations}
+                  onApply={handleApplyAllocations}
+                />
+              </div>
+            )}
+          </motion.div>
+        </div>
       </div>
     </div>
   );

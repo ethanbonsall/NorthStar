@@ -15,7 +15,7 @@ import {
 } from '@/hooks/useInvesting';
 import { TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { PortfolioAllocation } from '@/types/investing';
+import { PortfolioAllocation, PortfolioOption } from '@/types/investing';
 
 function InvestingPageContent() {
   const {
@@ -33,7 +33,7 @@ function InvestingPageContent() {
   } = useInvestingContext();
 
   // Check if portfolio exists
-  const { data: portfolioSummary, isLoading: portfolioLoading } = usePortfolioSummary();
+  const { data: portfolioSummary, isLoading: portfolioLoading, error: portfolioError } = usePortfolioSummary();
   
   interface Recommendation {
     riskBand: string;
@@ -49,12 +49,34 @@ function InvestingPageContent() {
   const [recommendationError, setRecommendationError] = React.useState(false);
   const [hasAttemptedLoad, setHasAttemptedLoad] = React.useState(false);
   
+  // Debug logging
+  useEffect(() => {
+    const sessionKey = localStorage.getItem('ns:sessionKey');
+    console.log('Investing Page State:', {
+      sessionKey,
+      portfolioLoading,
+      portfolioError: portfolioError?.message,
+      loadingRecommendation,
+      hasAttemptedLoad,
+      recommendationError,
+      hasRecommendation: !!recommendation,
+      hasPortfolio: !!portfolioSummary,
+      portfolioSummaryData: portfolioSummary ? {
+        name: portfolioSummary.portfolio?.name,
+        totalValue: portfolioSummary.totalValue
+      } : null,
+      currentStep
+    });
+  }, [portfolioLoading, portfolioError, loadingRecommendation, hasAttemptedLoad, recommendationError, recommendation, portfolioSummary, currentStep]);
+  
   // Mutations
   const createPortfolio = useCreatePortfolio();
 
   // Load recommendation on mount or from localStorage
   useEffect(() => {
     let isMounted = true;
+    let retryCount = 0;
+    const maxRetries = 3;
     
     const loadRecommendation = async () => {
       // Only load once - check if we already have data, are loading, or had an error
@@ -87,55 +109,78 @@ function InvestingPageContent() {
         setLoadingRecommendation(true);
       }
       
-      try {
-        const sessionKey = localStorage.getItem('ns:sessionKey');
-        const response = await fetch('/api/invest/recommend', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-ns-session': sessionKey || '',
-          },
-        });
-        
-        if (response.ok) {
-          const { data } = await response.json();
+      // Retry logic for backend session not being ready yet
+      const attemptFetch = async (attemptNumber: number): Promise<boolean> => {
+        try {
+          const sessionKey = localStorage.getItem('ns:sessionKey');
+          const response = await fetch('/api/invest/recommend', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-ns-session': sessionKey || '',
+            },
+          });
           
-          if (isMounted) {
-            setRecommendation(data);
-            setMonthlyContribution(data.monthlyContribution);
+          if (response.ok) {
+            const { data } = await response.json();
             
-            // Cache the recommendation
-            localStorage.setItem('ns:investRecommendation', JSON.stringify(data));
-            
-            // Set up the options data
-            setRiskAnswers({
-              answers: [],
-              riskScore: 0,
-              riskBand: data.riskBand,
-              computedAt: new Date().toISOString()
-            });
-            
-            setHasAttemptedLoad(true);
-            goToStep('options');
+            if (isMounted) {
+              setRecommendation(data);
+              setMonthlyContribution(data.monthlyContribution);
+              
+              // Cache the recommendation
+              localStorage.setItem('ns:investRecommendation', JSON.stringify(data));
+              
+              // Set up the options data
+              setRiskAnswers({
+                answers: [],
+                riskScore: 0,
+                riskBand: data.riskBand,
+                computedAt: new Date().toISOString()
+              });
+              
+              setHasAttemptedLoad(true);
+              goToStep('options');
+            }
+            return true;
+          } else if (response.status === 400 && attemptNumber < maxRetries) {
+            // Profile might not be synced yet, retry with exponential backoff
+            const delay = Math.pow(2, attemptNumber) * 200; // 200ms, 400ms, 800ms
+            console.log(`Profile not ready, retrying in ${delay}ms (attempt ${attemptNumber + 1}/${maxRetries})`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            return false;
+          } else {
+            // API returned a non-retryable error
+            console.error('Failed to load recommendation:', response.status);
+            if (isMounted) {
+              setRecommendationError(true);
+              setHasAttemptedLoad(true);
+            }
+            return true;
           }
-        } else {
-          // API returned an error
-          console.error('Failed to load recommendation:', response.status);
-          if (isMounted) {
+        } catch (error) {
+          console.error('Failed to load recommendation:', error);
+          if (attemptNumber >= maxRetries - 1 && isMounted) {
             setRecommendationError(true);
             setHasAttemptedLoad(true);
+            return true;
           }
+          // Network error, retry
+          const delay = Math.pow(2, attemptNumber) * 200;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          return false;
         }
-      } catch (error) {
-        console.error('Failed to load recommendation:', error);
-        if (isMounted) {
-          setRecommendationError(true);
-          setHasAttemptedLoad(true);
-        }
-      } finally {
-        if (isMounted) {
-          setLoadingRecommendation(false);
-        }
+      };
+      
+      // Attempt fetch with retries
+      while (retryCount < maxRetries && isMounted) {
+        const success = await attemptFetch(retryCount);
+        if (success) break;
+        retryCount++;
+      }
+      
+      if (isMounted) {
+        setLoadingRecommendation(false);
       }
     };
     
@@ -178,21 +223,31 @@ function InvestingPageContent() {
     }
   };
 
-  // Loading state
-  if (portfolioLoading || loadingRecommendation) {
+  // Loading state - but only show loading if we don't have an error
+  // If portfolio query has error (404 = no portfolio), that's fine, continue loading recommendation
+  if ((portfolioLoading && !portfolioError) || loadingRecommendation) {
     return (
-      <div className="min-h-screen bg-black grid-background flex items-center justify-center">
-        <div className="text-center">
-          <Loading />
-          <p className="text-gray-400 mt-4">Analyzing your profile...</p>
+      <>
+        <Header />
+        <div className="min-h-screen bg-black grid-background flex items-center justify-center">
+          <div className="text-center">
+            <Loading />
+            <p className="text-gray-400 mt-4">Analyzing your profile...</p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   // Redirect to onboarding if no profile or error loading recommendation
   // Only show error if we've attempted to load and failed, or finished loading with no data
   if (hasAttemptedLoad && (recommendationError || (!recommendation && !portfolioSummary))) {
+    const handleRetry = () => {
+      setRecommendationError(false);
+      setHasAttemptedLoad(false);
+      setLoadingRecommendation(false);
+    };
+    
     return (
       <div className="min-h-screen bg-black grid-background flex items-center justify-center px-4">
         <div className="text-center max-w-lg">
@@ -207,9 +262,14 @@ function InvestingPageContent() {
           <p className="text-xl text-gray-400 mb-8">
             We need to know a bit about you before we can create your investment plan.
           </p>
-          <Button size="lg" onClick={() => window.location.href = '/onboard'} glow>
-            Go to Onboarding
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" onClick={handleRetry} variant="outline">
+              Try Again
+            </Button>
+            <Button size="lg" onClick={() => window.location.href = '/onboard'} glow>
+              Go to Onboarding
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -220,6 +280,16 @@ function InvestingPageContent() {
     <>
       <Header />
       <div className="min-h-screen bg-black grid-background">
+        {/* Loading initial data */}
+        {currentStep === 'questionnaire' && (
+          <div className="flex items-center justify-center py-32">
+            <div className="text-center">
+              <Loading />
+              <p className="text-gray-400 mt-4">Loading investment options...</p>
+            </div>
+          </div>
+        )}
+
         {currentStep === 'options' && recommendation && riskAnswers && (
           <PortfolioOptions
             riskBand={riskAnswers.riskBand}

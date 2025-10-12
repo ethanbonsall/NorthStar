@@ -37,6 +37,23 @@ class MockStore {
   }
 
   /**
+   * Debug: Get all session keys (for development)
+   */
+  getAllSessionKeys(): string[] {
+    return Array.from(this.sessions.keys());
+  }
+
+  /**
+   * Debug: Get store info (for development)
+   */
+  getStoreInfo(): { totalSessions: number; sessionKeys: string[] } {
+    return {
+      totalSessions: this.sessions.size,
+      sessionKeys: this.getAllSessionKeys(),
+    };
+  }
+
+  /**
    * Create default empty session
    */
   private createDefaultSession(): SessionData {
@@ -174,6 +191,16 @@ class MockStore {
   }
 }
 
-// Singleton instance
-export const mockStore = new MockStore();
+// Singleton instance - use globalThis to ensure single instance across all API routes
+// This prevents issues with Next.js hot reloading creating multiple instances
+declare global {
+  var __mockStore: MockStore | undefined;
+}
+
+export const mockStore = globalThis.__mockStore ?? new MockStore();
+
+// Store the instance globally
+if (!globalThis.__mockStore) {
+  globalThis.__mockStore = mockStore;
+}
 

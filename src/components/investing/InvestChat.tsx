@@ -5,35 +5,42 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ChatMessage } from '@/types/investing';
-import { Send, X, Bot, User } from 'lucide-react';
-import { useSendChatMessage } from '@/hooks/useInvesting';
+import { Send, X, Bot, User, Sparkles } from 'lucide-react';
+import { useSendChatMessage, usePortfolioSummary } from '@/hooks/useInvesting';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
+import 'highlight.js/styles/github-dark.css';
 
 interface InvestChatProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const SUGGESTED_QUESTIONS = [
-  'What if I switch to Aggressive?',
-  'Should I rebalance now?',
-  'Why do you recommend bonds?',
-  'How does international diversification help?',
-];
-
 export function InvestChat({ isOpen, onClose }: InvestChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content: '👋 Hi! I\'m your investment copilot. I\'m here to help you understand your portfolio and explore different strategies. What would you like to know?',
-      timestamp: new Date().toISOString(),
-    }
-  ]);
+  const { data: portfolioSummary } = usePortfolioSummary();
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [threadId, setThreadId] = useState<string | undefined>();
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sendMessage = useSendChatMessage(threadId);
+
+  // Initialize welcome message based on portfolio context
+  useEffect(() => {
+    if (isOpen && messages.length === 0) {
+      const welcomeMessage: ChatMessage = {
+        id: 'welcome',
+        role: 'assistant',
+        content: portfolioSummary 
+          ? `👋 Hi! I'm your investment copilot powered by Gemini AI. I can see you have a ${portfolioSummary.portfolio.name} portfolio with ${portfolioSummary.holdings.length} holdings. I'm here to help you understand your investments and explore different strategies. What would you like to know?`
+          : '👋 Hi! I\'m your investment copilot powered by Gemini AI. I\'m here to help you explore portfolio options and understand investment strategies. What would you like to know?',
+        timestamp: new Date().toISOString(),
+        suggestions: generateInitialSuggestions(portfolioSummary),
+      };
+      setMessages([welcomeMessage]);
+    }
+  }, [isOpen, portfolioSummary, messages.length]);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -87,6 +94,24 @@ export function InvestChat({ isOpen, onClose }: InvestChatProps) {
     }
   };
 
+  // Generate dynamic suggestions based on portfolio
+  function generateInitialSuggestions(portfolioSummary: any): string[] {
+    if (portfolioSummary?.portfolio) {
+      return [
+        `Why did you recommend ${portfolioSummary.portfolio.name}?`,
+        'How should I rebalance my portfolio?',
+        'What if I want to change my risk level?',
+        'Explain my expected returns',
+      ];
+    }
+    return [
+      'What risk level is right for me?',
+      'What\'s the difference between Conservative and Aggressive?',
+      'How much should I invest monthly?',
+      'Why do you recommend bonds?',
+    ];
+  }
+
   if (!isOpen) return null;
 
   return (
@@ -118,8 +143,11 @@ export function InvestChat({ isOpen, onClose }: InvestChatProps) {
                 <Bot className="w-6 h-6 text-cyan-400" />
               </motion.div>
               <div>
-                <h2 className="font-semibold text-white">Investment Copilot</h2>
-                <p className="text-xs text-gray-500">AI-powered investment assistant</p>
+                <h2 className="font-semibold text-white flex items-center gap-2">
+                  Investment Copilot
+                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                </h2>
+                <p className="text-xs text-cyan-400">Powered by Gemini AI</p>
               </div>
             </div>
             <motion.button
@@ -166,12 +194,48 @@ export function InvestChat({ isOpen, onClose }: InvestChatProps) {
                     }`}
                     whileHover={{ scale: 1.02 }}
                   >
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <div className="text-sm markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeHighlight]}
+                        components={{
+                          p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                          ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-1">{children}</ul>,
+                          ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-1">{children}</ol>,
+                          li: ({ children }) => <li className="ml-2">{children}</li>,
+                          strong: ({ children }) => <strong className="font-bold text-cyan-300">{children}</strong>,
+                          em: ({ children }) => <em className="italic">{children}</em>,
+                          code: ({ className, children, ...props }) => {
+                            const match = /language-(\w+)/.exec(className || '');
+                            return match ? (
+                              <code className={className} {...props}>{children}</code>
+                            ) : (
+                              <code className="bg-gray-900 px-1.5 py-0.5 rounded text-cyan-300 text-xs font-mono" {...props}>{children}</code>
+                            );
+                          },
+                          pre: ({ children }) => <pre className="bg-gray-900 p-2 rounded mb-2 overflow-x-auto text-xs">{children}</pre>,
+                          h1: ({ children }) => <h1 className="text-lg font-bold mb-2 text-cyan-300">{children}</h1>,
+                          h2: ({ children }) => <h2 className="text-base font-bold mb-2 text-cyan-300">{children}</h2>,
+                          h3: ({ children }) => <h3 className="text-sm font-bold mb-1 text-cyan-300">{children}</h3>,
+                          blockquote: ({ children }) => <blockquote className="border-l-2 border-cyan-500 pl-3 italic mb-2">{children}</blockquote>,
+                          table: ({ children }) => <table className="border-collapse border border-gray-700 mb-2 text-xs">{children}</table>,
+                          thead: ({ children }) => <thead className="bg-gray-900">{children}</thead>,
+                          tbody: ({ children }) => <tbody>{children}</tbody>,
+                          tr: ({ children }) => <tr className="border-b border-gray-700">{children}</tr>,
+                          th: ({ children }) => <th className="border border-gray-700 px-2 py-1 text-left font-semibold">{children}</th>,
+                          td: ({ children }) => <td className="border border-gray-700 px-2 py-1">{children}</td>,
+                          a: ({ children, href }) => <a href={href} className="text-cyan-400 hover:underline" target="_blank" rel="noopener noreferrer">{children}</a>,
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
                   </motion.div>
                   
                   {/* Suggestions */}
                   {message.suggestions && message.suggestions.length > 0 && (
-                    <div className="mt-2 space-y-2">
+                    <div className="mt-3 space-y-1">
+                      <p className="text-xs text-gray-500 mb-1">Related questions:</p>
                       {message.suggestions.map((suggestion, idx) => (
                         <motion.button
                           key={idx}
@@ -179,7 +243,7 @@ export function InvestChat({ isOpen, onClose }: InvestChatProps) {
                           className="block text-xs text-cyan-400 hover:text-cyan-300 hover:underline"
                           whileHover={{ x: 3 }}
                         >
-                          {suggestion}
+                          → {suggestion}
                         </motion.button>
                       ))}
                     </div>
@@ -211,20 +275,20 @@ export function InvestChat({ isOpen, onClose }: InvestChatProps) {
           </div>
 
           {/* Suggested Questions */}
-          {messages.length <= 1 && (
+          {messages.length <= 1 && messages[0]?.suggestions && (
             <motion.div 
               className="px-4 pb-2 relative z-10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <p className="text-xs text-gray-500 mb-2">Suggested questions:</p>
+              <p className="text-xs text-cyan-400 mb-2">Ask me about:</p>
               <div className="flex flex-wrap gap-2">
-                {SUGGESTED_QUESTIONS.map((question, index) => (
+                {messages[0].suggestions.map((question, index) => (
                   <motion.button
                     key={index}
                     onClick={() => handleSuggestionClick(question)}
-                    className="text-xs px-3 py-1 bg-gray-800 hover:bg-cyan-500/10 border border-gray-700 hover:border-cyan-500/50 rounded-full transition-all text-gray-300"
+                    className="text-xs px-3 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/50 hover:border-cyan-400 rounded-full transition-all text-cyan-300"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >

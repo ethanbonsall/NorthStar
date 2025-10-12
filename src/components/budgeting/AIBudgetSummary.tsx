@@ -12,7 +12,7 @@ export function AIBudgetSummary() {
 
   // Typing animation effect
   useEffect(() => {
-    if (data?.summary && !isTyping) {
+    if (data?.summary) {
       setIsTyping(true);
       setDisplayedText('');
       
@@ -31,7 +31,7 @@ export function AIBudgetSummary() {
 
       return () => clearInterval(typingInterval);
     }
-  }, [data?.summary, isTyping]);
+  }, [data?.summary]);
 
   if (error) {
     return null; // Silently fail - summary is optional

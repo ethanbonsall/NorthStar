@@ -9,16 +9,17 @@ import { PortfolioAllocation } from '@/types';
 interface InvestPieChartProps {
   allocations: PortfolioAllocation[] | null;
   suggestedAmount: number;
+  monthlyContribution?: number;
 }
 
 const COLORS = {
-  equity: '#00d9ff',
-  bond: '#3b82f6',
-  cash: '#0ea5e9',
-  alternative: '#06b6d4',
+  equity: '#10b981',    // Green - for growth/stocks
+  bond: '#3b82f6',      // Blue - for stable/bonds
+  cash: '#eab308',      // Yellow/Gold - for cash/liquidity
+  alternative: '#a855f7', // Purple - for alternative investments
 };
 
-export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartProps) {
+export function InvestPieChart({ allocations, suggestedAmount, monthlyContribution }: InvestPieChartProps) {
   const data = allocations
     ? allocations.map((alloc) => ({
         name: alloc.symbol,
@@ -48,12 +49,14 @@ export function InvestPieChart({ allocations, suggestedAmount }: InvestPieChartP
     return null;
   };
 
+  const displayAmount = monthlyContribution || suggestedAmount;
+
   return (
     <Card glow>
       <CardHeader>
         <CardTitle className="text-blue-400">Investment Allocation</CardTitle>
         <p className="text-sm text-gray-400 mt-1">
-          {allocations ? 'Current portfolio' : 'Recommended monthly investment'}
+          {allocations ? `Monthly contribution: $${displayAmount.toFixed(0)}` : 'Recommended monthly investment'}
         </p>
       </CardHeader>
       <CardContent>

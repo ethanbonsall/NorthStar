@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { FinanceSuggestion } from '@/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -10,56 +10,9 @@ interface ResultsPanelProps {
   suggestion: FinanceSuggestion | null;
   loading?: boolean;
   isAdjusted?: boolean;
-  profile?: {
-    age?: string;
-    zipcode?: string;
-    monthlyIncome?: string;
-    incomeStability?: string;
-    dependents?: string;
-    hasDebt?: boolean;
-  };
 }
 
-export function ResultsPanel({ suggestion, loading, isAdjusted, profile }: ResultsPanelProps) {
-  const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
-
-  // Fetch AI-powered suggestions when we have a suggestion and profile
-  useEffect(() => {
-    if (suggestion && profile && profile.age && profile.monthlyIncome) {
-      setLoadingSuggestions(true);
-      
-      fetch('/api/onboard/suggestions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          profile: {
-            ...profile,
-            suggestedInvestAmount: suggestion.suggestedInvestAmount,
-            suggestedInvestPct: suggestion.suggestedInvestPct,
-            suggestedBudgetAmount: suggestion.suggestedBudgetAmount,
-            suggestedBudgetPct: suggestion.suggestedBudgetPct,
-          }
-        }),
-      })
-        .then(res => res.json())
-        .then(data => {
-          if (data.suggestions && Array.isArray(data.suggestions)) {
-            setAiSuggestions(data.suggestions);
-          }
-        })
-        .catch(error => {
-          console.error('Failed to fetch AI suggestions:', error);
-          // Use the original rationale as fallback
-          setAiSuggestions(suggestion.rationale || []);
-        })
-        .finally(() => {
-          setLoadingSuggestions(false);
-        });
-    }
-  }, [suggestion, profile]);
+export function ResultsPanel({ suggestion, loading, isAdjusted }: ResultsPanelProps) {
 
   if (loading) {
     return (
@@ -167,39 +120,27 @@ export function ResultsPanel({ suggestion, loading, isAdjusted, profile }: Resul
           </div>
         </motion.div>
 
-        {/* AI-Powered Insights */}
+        {/* Rationale */}
         <div className="pt-4 border-t border-gray-800">
           <h4 className="text-sm font-semibold mb-3 bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
-            Personalized Insights • Gemini AI Powered
+            Why this split? • Gemini Powered
           </h4>
-          
-          {loadingSuggestions ? (
-            <div className="space-y-2">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="animate-pulse flex items-start">
-                  <div className="w-4 h-4 bg-cyan-500/20 rounded-full mr-2 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1 h-4 bg-gray-800 rounded" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {(aiSuggestions.length > 0 ? aiSuggestions : suggestion.rationale).map((reason, index) => (
-                <motion.li 
-                  key={index} 
-                  className="text-sm text-gray-300 flex items-start"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <svg className="w-4 h-4 text-cyan-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span>{reason}</span>
-                </motion.li>
-              ))}
-            </ul>
-          )}
+          <ul className="space-y-2">
+            {suggestion.rationale.map((reason, index) => (
+              <motion.li 
+                key={index} 
+                className="text-sm text-gray-300 flex items-start"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <svg className="w-4 h-4 text-cyan-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>{reason}</span>
+              </motion.li>
+            ))}
+          </ul>
         </div>
 
         {/* Disclaimer */}

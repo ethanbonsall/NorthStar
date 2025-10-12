@@ -11,7 +11,6 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { ResultsPanel } from './ResultsPanel';
-import { OnboardChatAssistant, OnboardChatButton } from './OnboardChatAssistant';
 
 export function OnboardWizard() {
   const router = useRouter();
@@ -29,7 +28,6 @@ export function OnboardWizard() {
   const [suggestion, setSuggestion] = useState<FinanceSuggestion | null>(null);
   const [adjustedSuggestion, setAdjustedSuggestion] = useState<FinanceSuggestion | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
 
   // Calculate suggestion whenever relevant fields change
   useEffect(() => {
@@ -113,9 +111,20 @@ export function OnboardWizard() {
       createdAt: new Date().toISOString(),
     };
 
-    await updateProfile(profile, finalSuggestion);
+    try {
+      // Ensure profile is saved to backend before proceeding
+      await updateProfile(profile, finalSuggestion);
+    } catch (error) {
+      console.error('Failed to save profile:', error);
+      // Still continue to dashboard - profile is in localStorage
+      router.push('/dashboard');
+      return;
+    }
     
     // Pre-fetch and cache investment recommendation for a smooth experience
+    // Add small delay to ensure backend session is fully committed
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
     try {
       const sessionKey = localStorage.getItem('ns:sessionKey');
       const response = await fetch('/api/invest/recommend', {
@@ -130,6 +139,8 @@ export function OnboardWizard() {
         const { data } = await response.json();
         // Cache the recommendation so it's ready when user navigates to /investing
         localStorage.setItem('ns:investRecommendation', JSON.stringify(data));
+      } else {
+        console.warn('Pre-fetch recommendation failed with status:', response.status);
       }
     } catch (error) {
       // Non-critical error - user can still navigate to investing page
@@ -599,24 +610,6 @@ export function OnboardWizard() {
           </p>
         </motion.div>
       </div>
-
-      {/* AI Chat Assistant */}
-      <OnboardChatAssistant 
-        isOpen={chatOpen} 
-        onClose={() => setChatOpen(false)} 
-        userContext={{
-          age: formData.age,
-          zipcode: formData.zipcode,
-          monthlyIncome: formData.monthlyIncome,
-          incomeStability: formData.incomeStability,
-          dependents: formData.dependents,
-          hasDebt: formData.hasDebt,
-          currentStep: step,
-        }}
-      />
-      
-      {/* Floating Chat Button */}
-      {!chatOpen && <OnboardChatButton onClick={() => setChatOpen(true)} />}
     </div>
   );
 }

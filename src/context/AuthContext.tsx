@@ -91,10 +91,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('ns:suggestion', JSON.stringify(newSuggestion));
       
       // Also save to backend session
-      try {
-        const sessionKey = localStorage.getItem('ns:sessionKey');
-        if (sessionKey) {
-          await fetch('/api/session/profile', {
+      const sessionKey = localStorage.getItem('ns:sessionKey');
+      if (sessionKey) {
+        try {
+          const response = await fetch('/api/session/profile', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -105,9 +105,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               suggestion: newSuggestion,
             }),
           });
+          
+          if (!response.ok) {
+            throw new Error(`Failed to save profile: ${response.status}`);
+          }
+        } catch (error) {
+          console.error('Failed to save profile to backend:', error);
+          throw error; // Propagate error so caller knows it failed
         }
-      } catch (error) {
-        console.error('Failed to save profile to backend:', error);
       }
     }
   };

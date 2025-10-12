@@ -147,5 +147,26 @@ export const investApi = {
     const { data } = await response.json();
     return data;
   },
+  
+  /**
+   * Update portfolio allocations
+   */
+  async updatePortfolioAllocations(allocations: any[]): Promise<Portfolio> {
+    const response = await fetch('/api/invest/portfolio', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-ns-session': getSessionKey(),
+      },
+      body: JSON.stringify({ allocations }),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to update portfolio allocations');
+    }
+    
+    const { data } = await response.json();
+    return data.portfolio;
+  },
 };
 
